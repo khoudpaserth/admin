@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin · ເພີ່ມສິນຄ້າ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;600;700;900&family=Noto+Serif+Lao:wght@700;900&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Noto Sans Lao',sans-serif;background:#0B1628;color:#fff;min-height:100vh;}
+
+    .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 0%, rgba(255,107,26,0.08) 0%, transparent 60%), #0B1628;}
+    .login-box{background:#13203A;border:1px solid rgba(255,255,255,0.08);border-radius:18px;padding:40px 32px 36px;width:100%;max-width:360px;}
+    .login-logo{width:48px;height:48px;background:linear-gradient(135deg,#FF6B1A,#D94E00);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;}
+    .login-logo svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+    .login-box h2{font-size:1.1rem;font-weight:900;margin-bottom:4px;text-align:center;}
+    .login-box p{font-size:.75rem;color:rgba(255,255,255,0.35);margin-bottom:28px;text-align:center;}
+    .input-wrap{position:relative;margin-bottom:10px;}
+    .input-wrap .input-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:rgba(255,255,255,0.25);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;}
+    .login-box input{width:100%;background:#0B1628;border:1px solid rgba(255,255,255,0.08);border-radius:9px;padding:11px 14px 11px 40px;color:#fff;font-family:'Noto Sans Lao',sans-serif;font-size:.85rem;outline:none;transition:border-color .18s;}
+    .login-box input:focus{border-color:rgba(255,107,26,0.45);background:#0d1a2e;}
+    .login-box input::placeholder{color:rgba(255,255,255,0.2)}
+    .eye-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;display:flex;align-items:center;color:rgba(255,255,255,0.25);transition:color .18s;}
+    .eye-btn:hover{color:rgba(255,255,255,0.55)}
+    .eye-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+    .login-divider{border:none;border-top:1px solid rgba(255,255,255,0.05);margin:4px 0 14px;}
+    .login-err{color:#F85149;font-size:.74rem;margin-bottom:10px;display:none;text-align:center;background:rgba(248,81,73,0.07);border:1px solid rgba(248,81,73,0.15);border-radius:7px;padding:8px 10px;}
+    .login-err.show{display:block}
+    .btn-orange{width:100%;padding:13px;border-radius:9px;border:none;cursor:pointer;background:linear-gradient(135deg,#FF6B1A,#D94E00);color:#fff;font-family:'Noto Sans Lao',sans-serif;font-size:.9rem;font-weight:900;box-shadow:0 3px 14px rgba(217,78,0,0.28);transition:transform .15s,box-shadow .15s;letter-spacing:.03em;}
+    .btn-orange:hover{transform:translateY(-1px);box-shadow:0 5px 22px rgba(217,78,0,0.42)}
+    .btn-orange:active{transform:translateY(0)}
+
+    .search-bar{position:relative;margin-bottom:14px;}
+    .search-bar input{width:100%;background:#13203A;border:1px solid rgba(255,255,255,0.08);border-radius:9px;padding:9px 14px 9px 38px;color:#fff;font-family:'Noto Sans Lao',sans-serif;font-size:.82rem;outline:none;transition:border-color .18s;}
+    .search-bar input:focus{border-color:rgba(255,107,26,0.4)}
+    .search-bar input::placeholder{color:rgba(255,255,255,0.25)}
+    .search-bar svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:rgba(255,255,255,0.3);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;}
+
+    .app{display:none}
+    .app.show{display:block}
+
+    .header{background:#13203A;border-bottom:1px solid rgba(255,255,255,0.07);padding:0 18px;height:54px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+    .header-brand{font-size:.92rem;font-weight:900;color:#FF8C42}
+    .header-right{display:flex;align-items:center;gap:10px}
+    .btn-sm{padding:6px 14px;border-radius:7px;border:none;cursor:pointer;font-family:'Noto Sans Lao',sans-serif;font-size:.76rem;font-weight:700;transition:opacity .18s;}
+    .btn-view{background:rgba(88,166,255,0.15);color:#58A6FF}
+    .btn-logout{background:rgba(248,81,73,0.12);color:#F85149}
+
+    .tabs{display:flex;gap:0;background:#13203A;border-bottom:1px solid rgba(255,255,255,0.07);padding:0 18px;overflow-x:auto;scrollbar-width:none;}
+    .tabs::-webkit-scrollbar{display:none}
+    .tab{padding:12px 18px;font-size:.82rem;font-weight:700;color:rgba(255,255,255,0.45);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .18s;}
+    .tab.active{color:#FF8C42;border-bottom-color:#FF6B1A}
+
+    .page{display:none;padding:20px 18px}
+    .page.active{display:block}
+
+    /* FORM */
+    .form-card{background:#13203A;border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:20px;max-width:600px;}
+    .form-card h3{font-size:.95rem;font-weight:900;margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+    .field{margin-bottom:14px}
+    .field label{display:block;font-size:.72rem;font-weight:700;color:rgba(255,255,255,0.45);letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px;}
+    .field input,.field select,.field textarea{width:100%;background:#0B1628;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:10px 13px;color:#fff;font-family:'Noto Sans Lao',sans-serif;font-size:.85rem;outline:none;transition:border-color .18s;}
+    .field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(255,107,26,0.4)}
+    .field input::placeholder,.field textarea::placeholder{color:rgba(255,255,255,0.2)}
+    .field select option{background:#13203A}
+    .field textarea{resize:vertical;min-height:80px;line-height:1.6}
+
+    .img-url-list{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+    .img-url-row{display:flex;gap:8px;align-items:center}
+    .img-url-row input{flex:1}
+    .btn-rm{width:32px;height:32px;border-radius:7px;flex-shrink:0;background:rgba(248,81,73,0.1);border:1px solid rgba(248,81,73,0.2);color:#F85149;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:background .18s;}
+    .btn-rm:hover{background:rgba(248,81,73,0.22)}
+    .btn-add-img{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:9px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px dashed rgba(255,255,255,0.12);color:rgba(255,255,255,0.4);font-size:.78rem;font-weight:700;cursor:pointer;transition:all .18s;}
+    .btn-add-img:hover{border-color:rgba(255,107,26,0.35);color:#FF8C42}
+
+    .img-upload-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin-bottom:4px}
+    .img-tile{position:relative;aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:#0B1628;border:1px solid rgba(255,255,255,0.08)}
+    .img-tile img{width:100%;height:100%;object-fit:cover;display:block}
+    .img-tile-spin,.img-tile-err{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+    .img-tile-err{color:#F85149;font-size:1.3rem}
+    .img-tile-rm{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;border:none;background:rgba(0,0,0,0.65);color:#fff;font-size:.78rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+    .img-tile-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px dashed rgba(255,255,255,0.15);color:rgba(255,255,255,0.4);cursor:pointer;font-size:.62rem;font-weight:700;text-align:center;transition:all .18s}
+    .img-tile-add:hover{border-color:rgba(255,107,26,0.4);color:#FF8C42}
+
+    /* Extras (key-value) */
+    .extra-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+    .extra-row input{flex:1}
+
+    .form-actions{display:flex;gap:10px;margin-top:20px}
+    .btn-save{flex:1;padding:12px;border-radius:9px;border:none;cursor:pointer;background:linear-gradient(135deg,#FF6B1A,#D94E00);color:#fff;font-family:'Noto Sans Lao',sans-serif;font-size:.88rem;font-weight:900;box-shadow:0 3px 12px rgba(217,78,0,0.3);transition:transform .18s,box-shadow .18s;}
+    .btn-save:hover{transform:translateY(-1px);box-shadow:0 5px 18px rgba(217,78,0,0.4)}
+    .btn-cancel-form{padding:12px 20px;border-radius:9px;border:none;cursor:pointer;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.5);font-family:'Noto Sans Lao',sans-serif;font-size:.85rem;font-weight:700;}
+
+    /* LIST */
+    .list-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;flex-wrap:wrap;}
+    .list-header h3{font-size:.95rem;font-weight:900}
+    .btn-add-new{display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;border:none;cursor:pointer;background:linear-gradient(135deg,#FF6B1A,#D94E00);color:#fff;font-family:'Noto Sans Lao',sans-serif;font-size:.8rem;font-weight:900;box-shadow:0 2px 10px rgba(217,78,0,0.3);transition:transform .18s;}
+    .btn-add-new:hover{transform:translateY(-1px)}
+
+    .cat-filter{display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap}
+    .cf{padding:5px 14px;border-radius:7px;font-size:.75rem;font-weight:700;background:#13203A;border:1px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.45);cursor:pointer;transition:all .18s;}
+    .cf.active{background:rgba(255,107,26,0.12);border-color:rgba(255,107,26,0.3);color:#FF8C42}
+
+    .prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;}
+    .prod-card{background:#13203A;border:1px solid rgba(255,255,255,0.07);border-radius:10px;overflow:hidden;transition:border-color .18s;}
+    .prod-card:hover{border-color:rgba(255,107,26,0.25)}
+    .prod-img{width:100%;aspect-ratio:16/10;background:#0B1628;overflow:hidden;position:relative;}
+    .prod-img img{width:100%;height:100%;object-fit:cover}
+    .prod-img .no-img{width:100%;height:100%;display:flex;align-items:center;justify-content:center;opacity:.2;font-size:1.8rem;}
+    .sold-tag{position:absolute;top:6px;right:6px;background:rgba(190,49,49,0.88);color:#fff;font-size:.62rem;font-weight:700;padding:3px 8px;border-radius:5px;}
+    .avail-tag{position:absolute;top:6px;right:6px;background:rgba(23,146,74,0.88);color:#fff;font-size:.62rem;font-weight:700;padding:3px 8px;border-radius:5px;}
+    .prod-body{padding:10px 11px 11px}
+    .prod-name{font-size:.82rem;font-weight:700;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .prod-cat{font-size:.65rem;color:rgba(255,255,255,0.35);margin-bottom:6px;}
+    .prod-price{font-size:.95rem;font-weight:900;color:#FF6B1A;margin-bottom:8px;}
+    .prod-actions{display:flex;gap:6px}
+    .pa-btn{flex:1;padding:5px;border-radius:6px;border:none;cursor:pointer;font-family:'Noto Sans Lao',sans-serif;font-size:.68rem;font-weight:700;transition:opacity .18s;}
+    .pa-edit{background:rgba(88,166,255,0.12);color:#58A6FF;border:1px solid rgba(88,166,255,0.2)}
+    .pa-toggle{background:rgba(240,160,0,0.1);color:#F0A000;border:1px solid rgba(240,160,0,0.2)}
+    .pa-del{background:rgba(248,81,73,0.08);color:#F85149;border:1px solid rgba(248,81,73,0.15)}
+    .pa-btn:hover{opacity:.75}
+
+    .empty{grid-column:1/-1;text-align:center;padding:48px 20px;color:rgba(255,255,255,0.2);font-size:.85rem;}
+
+    /* Loading */
+    .spinner{width:30px;height:30px;border:3px solid rgba(255,107,26,0.2);border-top-color:#FF6B1A;border-radius:50%;animation:spin .7s linear infinite;margin:40px auto 10px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    .toast{position:fixed;bottom:20px;right:20px;background:#13203A;border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:11px 16px;font-size:.8rem;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,0.4);transform:translateY(80px);opacity:0;transition:all .3s cubic-bezier(.3,1,.35,1);z-index:999;}
+    .toast.show{transform:translateY(0);opacity:1}
+    .toast.ok{border-left:3px solid #3FB950;color:#3FB950}
+    .toast.err{border-left:3px solid #F85149;color:#F85149}
+
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s;}
+    .overlay.open{opacity:1;pointer-events:all}
+    .confirm-box{background:#13203A;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:28px 24px;text-align:center;width:100%;max-width:320px;}
+    .confirm-box h4{font-size:.95rem;margin-bottom:8px}
+    .confirm-box p{font-size:.78rem;color:rgba(255,255,255,0.45);margin-bottom:20px;line-height:1.6}
+    .confirm-btns{display:flex;gap:10px}
+    .confirm-btns button{flex:1;padding:10px;border-radius:8px;border:none;cursor:pointer;font-family:'Noto Sans Lao',sans-serif;font-size:.82rem;font-weight:700;}
+    .btn-no{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.5)}
+    .btn-yes{background:#F85149;color:#fff}
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="loginWrap">
+  <div class="login-box">
+    <div class="login-logo">
+      <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </div>
+    <h2>Admin Panel</h2>
+    <p>ສະເພາະຜູ້ດູແລລະບົບ</p>
+    <hr class="login-divider"/>
+    <div class="input-wrap">
+      <svg class="input-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <input type="text" id="lu" placeholder="Username" autocomplete="off"/>
+    </div>
+    <div class="input-wrap">
+      <svg class="input-icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <input type="password" id="lp" placeholder="Password" autocomplete="off"/>
+      <button class="eye-btn" id="eyeBtn" onclick="toggleEye()" type="button" tabindex="-1">
+        <svg id="eyeIcon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+    <div class="login-err" id="lerr">Username ຫຼື Password ບໍ່ຖືກ</div>
+    <button class="btn-orange" onclick="doLogin()">ເຂົ້າລະບົບ</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="appWrap">
+  <div class="header">
+    <div class="header-brand">Admin Panel</div>
+    <div class="header-right">
+      <a href="https://www.denthai.xyz" target="_blank" class="btn-sm btn-view">ໜ້າຮ້ານ</a>
+      <button class="btn-sm btn-logout" onclick="doLogout()">ອອກ</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(this,'tabList')">ລາຍການ</div>
+    <div class="tab" id="tabAddBtn" onclick="openAddTab()">ເພີ່ມສິນຄ້າ</div>
+    <div class="tab" onclick="switchTab(this,'tabCategories')">ໝວດໝູ່</div>
+    <div class="tab" onclick="switchTab(this,'tabAds')">ໂຄສະນາ</div>
+    <div class="tab" onclick="switchTab(this,'tabContact')">ຕິດຕໍ່</div>
+    <div class="tab" onclick="switchTab(this,'tabBanner')">ແບນເນີ</div>
+    <div class="tab" onclick="switchTab(this,'tabAnnounce')">ປະກາດ</div>
+    <div class="tab" onclick="switchTab(this,'tabWebManage')">ຈັດການເວັບ</div>
+  </div>
+
+  <!-- TAB: LIST -->
+  <div class="page active" id="tabList">
+    <div class="list-header">
+      <h3>ສິນຄ້າທັງໝົດ <span id="totalCount" style="color:#FF8C42;font-size:.85rem"></span></h3>
+      <button class="btn-add-new" onclick="openAddTab()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        ເພີ່ມໃໝ່
+      </button>
+    </div>
+    <div class="search-bar">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="searchInput" placeholder="ຄົ້ນຫາຊື່ສິນຄ້າ..." oninput="renderFilteredList()"/>
+    </div>
+    <div class="cat-filter" id="catFilterBar">
+      <div class="cf active" onclick="setCatFilter(this,'all')">ທັງໝົດ</div>
+      <!-- loaded dynamically -->
+    </div>
+    <div class="prod-grid" id="prodGrid">
+      <div style="grid-column:1/-1;text-align:center">
+        <div class="spinner"></div>
+        <div style="color:rgba(255,255,255,0.3);font-size:.8rem">ກຳລັງໂຫລດ...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: ADD/EDIT -->
+  <div class="page" id="tabAdd">
+    <div class="form-card">
+      <h3>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF8C42" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span id="formTitle">ເພີ່ມສິນຄ້າໃໝ່</span>
+      </h3>
+
+      <div class="field">
+        <label>ຊື່ສິນຄ້າ *</label>
+        <input type="text" id="f_name" placeholder="ເຊັ່ນ: ທອບໂທຍ 850 Skin"/>
+      </div>
+      <div class="field">
+        <label>ລາຄາ (ກີບ) *</label>
+        <input type="text" id="f_price" placeholder="ເຊັ່ນ: 65,000,000" inputmode="numeric" oninput="formatPriceInput(this)"/>
+      </div>
+      <div class="field">
+        <label>ໝວດໝູ່</label>
+        <select id="f_cat">
+          <!-- loaded dynamically from categories table -->
+        </select>
+      </div>
+
+      <div class="field">
+        <label>ຮູບພາບ — ກົດເພື່ອອັບໂຫລດ (ເພີ່ມໄດ້ຫຼາຍຮູບ)</label>
+        <div class="img-upload-grid" id="imgList"></div>
+      </div>
+
+
+      <div class="field">
+        <label>ລາຍລະອຽດ</label>
+        <textarea id="f_desc" placeholder="ລາຍລະອຽດສິນຄ້າ..."></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn-cancel-form" onclick="cancelForm()">ຍົກເລີກ</button>
+        <button class="btn-save" onclick="saveProduct()">ບັນທຶກ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <!-- TAB: CATEGORIES -->
+  <div class="page" id="tabCategories">
+    <div class="form-card" style="max-width:600px">
+      <h3>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF8C42" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        ຈັດການໝວດໝູ່ສິນຄ້າ
+      </h3>
+
+      <!-- Add / Edit Form -->
+      <div style="background:rgba(255,107,26,0.05);border:1px solid rgba(255,107,26,0.15);border-radius:10px;padding:16px;margin-bottom:18px">
+        <div style="font-size:.75rem;font-weight:800;color:rgba(255,200,100,0.85);letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px" id="catFormLabel">➕ ເພີ່ມໝວດໝູ່ໃໝ່</div>
+        <div class="field">
+          <label>ຊື່ໝວດໝູ່ *</label>
+          <input type="text" id="cat_name" placeholder="ເຊັ່ນ: Mobile Legends, Free Fire..."/>
+        </div>
+        <div class="field">
+          <label>URL ຮູບໝວດໝູ່</label>
+          <input type="url" id="cat_img" placeholder="https://... ລິ້ງຮູບໝວດໝູ່"/>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <button class="btn-save" style="flex:1" onclick="saveCategory()">ບັນທຶກ</button>
+          <button class="btn-cancel-form" onclick="cancelCatEdit()">ຍົກເລີກ</button>
+        </div>
+      </div>
+
+      <!-- Category List -->
+      <div style="font-size:.75rem;font-weight:700;color:rgba(255,255,255,0.4);margin-bottom:10px">ໝວດໝູ່ທັງໝົດ</div>
+      <div id="categoryList" style="display:flex;flex-direction:column;gap:8px">
+        <div style="text-align:center;padding:20px;color:rgba(255,255,255,0.3)">ກຳລັງໂຫລດ...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: ADS -->
+  <div class="page" id="tabAds">
+    <div class="form-card" style="max-width:600px">
+      <h3>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF8C42" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        ລະບົບໂຄສະນາ (Ads / Banner)
+      </h3>
+
+      <!-- Ad Type Selector -->
+      <div style="display:flex;gap:8px;margin-bottom:16px">
+        <button id="adTypeInternal" onclick="setAdType('internal')"
+          style="flex:1;padding:10px;border-radius:9px;border:1.5px solid rgba(255,107,26,0.5);background:rgba(255,107,26,0.1);color:#FF8C42;font-family:'Noto Sans Lao',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer">
+          🎮 ສິນຄ້າໃນເວັບ
+        </button>
+        <button id="adTypeExternal" onclick="setAdType('external')"
+          style="flex:1;padding:10px;border-radius:9px;border:1.5px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.5);font-family:'Noto Sans Lao',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer">
+          🌐 ລິ້ງພາຍນອກ
+        </button>
+      </div>
+
+      <!-- Internal: scroll all products to pick -->
+      <div id="adFormInternal">
+        <div style="font-size:.72rem;color:rgba(255,255,255,0.35);margin-bottom:8px">ເລືອກສິນຄ້າທີ່ຢາກໂຄສະນາ (scroll ເລືອກໄດ້ ຫຼື ຄົ້ນຫາ)</div>
+        <div class="field" style="margin-bottom:8px">
+          <input type="text" id="adProductSearch" placeholder="🔍 ຄົ້ນຫາສິນຄ້າ..." oninput="searchAdProducts()" style="background:#0B1628;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:9px 13px;color:#fff;font-family:'Noto Sans Lao',sans-serif;font-size:.82rem;outline:none;width:100%"/>
+        </div>
+        <!-- All products list — always visible, scrollable -->
+        <div id="adProductResults" style="display:flex;flex-direction:column;gap:6px;max-height:320px;overflow-y:auto;margin-bottom:12px;border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:6px;background:rgba(0,0,0,0.2)">
+          <div style="text-align:center;padding:16px;color:rgba(255,255,255,0.25);font-size:.78rem">ກຳລັງໂຫລດສິນຄ້າ...</div>
+        </div>
+        <div id="adSelectedProduct" style="display:none;background:rgba(37,211,102,0.08);border:1px solid rgba(37,211,102,0.2);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:.82rem;color:#3FB950"></div>
+      </div>
+
+      <!-- External: image link + destination -->
+      <div id="adFormExternal" style="display:none">
+        <div class="field">
+          <label>URL ຮູບໂຄສະນາ *</label>
+          <input type="url" id="ad_img_url" placeholder="https://... ລິ້ງຮູບ"/>
+        </div>
+        <div class="field">
+          <label>URL ປາຍທາງ (ກົດແລ້ວໄປໃສ) *</label>
+          <input type="url" id="ad_dest_url" placeholder="https://..."/>
+        </div>
+        <div class="field">
+          <label>ຫົວຂໍ້ໂຄສະນາ (ທາງເລືອກ)</label>
+          <input type="text" id="ad_title" placeholder="ເຊັ່ນ: ໂປໂມຊັ່ນພິເສດ!"/>
+        </div>
+      </div>
+
+      <button class="btn-save" style="width:100%" onclick="saveAd()">+ ເພີ່ມໂຄສະນາ</button>
+
+      <!-- Ads List -->
+      <div style="margin-top:20px;font-size:.75rem;font-weight:700;color:rgba(255,255,255,0.4);margin-bottom:10px">ໂຄສະນາທັງໝົດ</div>
+      <div id="adsList" style="display:flex;flex-direction:column;gap:10px">
+        <div style="text-align:center;padding:20px;color:rgba(255,255,255,0.3)">ກຳລັງໂຫລດ...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: CONTACT -->
+  <div class="page" id="tabContact">
+    <div class="form-card" style="max-width:600px">
+      <h3>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF8C42" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.4 1.14 2 2 0 012 .18h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+        ຈັດການຂໍ້ມູນຕິດຕໍ່
+      </h3>
+      <div style="font-size:.72rem;color:rgba(255,255,255,0.35);margin-bottom:18px;line-height:1.7">
+        ຂໍ້ມູນລຸ່ມນີ້ຈະສະແດງໃນໜ້າ <span style="color:#FF8C42">contact.html</span> ໂດຍອັດຕະໂນມັດ
+      </div>
+
+      <!-- Buy WA Number (ເບີທີ່ລູກຄ້າກົດ "ສັ່ງຊື້" ແລ້ວໄປ) -->
+      <div style="background:rgba(255,107,26,0.07);border:2px solid rgba(255,107,26,0.35);border-radius:10px;padding:14px 16px;margin-bottom:14px">
+        <div style="font-size:.72rem;font-weight:800;color:#FF8C42;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px">🛒 ເບີ WhatsApp ສັ່ງຊື້</div>
+        <div style="font-size:.7rem;color:rgba(255,200,100,0.7);margin-bottom:10px;line-height:1.6">
+          ⚡ ເບີນີ້ = ລູກຄ້າກົດປຸ່ມ <strong style="color:#FF8C42">"ສັ່ງຊື້ດຽວນີ້ເລີຍ!"</strong> ໃນໜ້າສິນຄ້າ ຈະ redirect ໄປ WhatsApp ເບີນີ້ທັນທີ
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>ເບີ WhatsApp (ລວມລະຫັດປະເທດ 856) *</label>
+          <input type="text" id="ct_buy_wa" placeholder="ເຊັ່ນ: 8562096034114"/>
+        </div>
+      </div>
+
+      <!-- Facebook -->
+      <div style="background:rgba(24,119,242,0.06);border:1.5px solid rgba(24,119,242,0.18);border-radius:10px;padding:14px 16px;margin-bottom:14px">
+        <div style="font-size:.72rem;font-weight:800;color:rgba(88,140,255,0.85);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px">📘 Facebook</div>
+        <div class="field">
+          <label>URL Facebook Page</label>
+          <input type="url" id="ct_fb_url" placeholder="https://www.facebook.com/..."/>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>ຊື່ສະแดງ (label)</label>
+          <input type="text" id="ct_fb_label" placeholder="ເຊັ່ນ: ພໍ່ຄ້າໜ້າຫວານ"/>
+        </div>
+      </div>
+
+      <!-- TikTok -->
+      <div style="background:rgba(255,255,255,0.03);border:1.5px solid rgba(255,255,255,0.1);border-radius:10px;padding:14px 16px;margin-bottom:14px">
+        <div style="font-size:.72rem;font-weight:800;color:rgba(255,255,255,0.7);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px">🎵 TikTok</div>
+        <div class="field">
+          <label>URL TikTok</label>
+          <input type="url" id="ct_tt_url" placeholder="https://www.tiktok.com/@..."/>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>ຊື່ສະแดງ (label)</label>
+          <input type="text" id="ct_tt_label" placeholder="ເຊັ່ນ: @daenthai7"/>
+        </div>
+      </div>
+
+      <!-- WhatsApp Buy -->
+      <div style="background:rgba(37,211,102,0.04);border:1.5px solid rgba(37,211,102,0.15);border-radius:10px;padding:14px 16px;margin-bottom:14px">
+        <div style="font-size:.72rem;font-weight:800;color:rgba(37,211,102,0.85);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px">💬 WhatsApp — ຝ່າຍຈັດຊື້</div>
+        <div class="field">
+          <label>ເບີ WhatsApp (ລວມລະຫັດປະເທດ 856)</label>
+          <input type="text" id="ct_wa_buy" placeholder="ເຊັ່ນ: 8562095245092"/>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>ຂໍ້ຄວາມ label</label>
+          <input type="text" id="ct_wa_buy_label" placeholder="ເຊັ່ນ: ຢາກຂາຍໄອດີ? ກົດທີ່ເບີນີ້ເລີຍ!"/>
+        </div>
+      </div>
+
+      <!-- WhatsApp Sell -->
+      <div style="background:rgba(37,211,102,0.04);border:1.5px solid rgba(37,211,102,0.15);border-radius:10px;padding:14px 16px;margin-bottom:20px">
+        <div style="font-size:.72rem;font-weight:800;color:rgba(37,211,102,0.85);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px">💬 WhatsApp — ຝ່າຍຂາຍ</div>
+        <div class="field">
+          <label>ເບີ WhatsApp (ລວມລະຫັດປະເທດ 856)</label>
+          <input type="text" id="ct_wa_sell" placeholder="ເຊັ່ນ: 8562096034114"/>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>ຂໍ້ຄວາມ label</label>
+          <input type="text" id="ct_wa_sell_label" placeholder="ເຊັ່ນ: ຢາກຊື້ໄອດີເກມ? ກົດບ່ອນນີ້ເລີຍ!"/>
+        </div>
+      </div>
+
+      <button class="btn-save" style="width:100%" onclick="saveContact()">💾 ບັນທຶກຂໍ້ມູນຕິດຕໍ່</button>
+      <div id="contactSaveStatus" style="margin-top:10px;font-size:.75rem;color:rgba(255,255,255,0.35);text-align:center"></div>
+    </div>
+  </div>
+
+  <!-- TAB: ANNOUNCE -->
+  <div class="page" id="tabAnnounce">
+    <div class="form-card" style="max-width:600px">
+      <h3>ຂໍ້ຄວາມປະກາດ</h3>
+      <div class="field">
+        <label>ຂໍ້ຄວາມ</label>
+        <textarea id="ann_msg" placeholder="ເຊັ່ນ: ສະບາຍດີທຸກຄົນ ຮ້ານເປີດທຸກວັນ..." style="height:90px"></textarea>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn-save" style="flex:1" onclick="saveAnnounce()">ບັນທຶກ / ອັບເດດ</button>
+        <button class="btn-cancel-form" onclick="clearAnnounce()">ລົບ / ປິດ</button>
+      </div>
+      <div id="ann_current" style="margin-top:16px;font-size:.78rem;color:rgba(255,255,255,0.4);line-height:1.7"></div>
+    </div>
+  </div>
+
+  <!-- TAB: BANNER -->
+  <div class="page" id="tabBanner">
+    <div class="form-card" style="max-width:600px">
+      <h3>ຈັດການແບນເນີ</h3>
+      <div class="field">
+        <label>URL ຮູບແບນເນີ</label>
+        <div style="display:flex;gap:8px">
+          <input type="url" id="b_url" placeholder="https://...jpg"/>
+          <button class="btn-save" style="white-space:nowrap;padding:8px 14px" onclick="addBanner()">+ ເພີ່ມ</button>
+        </div>
+      </div>
+      <div id="bannerList" style="display:flex;flex-direction:column;gap:10px;margin-top:6px"></div>
+    </div>
+  </div>
+
+
+  <!-- TAB: WEB MANAGE -->
+  <div class="page" id="tabWebManage">
+    <div class="form-card" style="max-width:600px">
+      <h3>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF8C42" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93A10 10 0 004.93 19.07M4.93 4.93A10 10 0 0119.07 19.07"/></svg>
+        ຈັດການໜ້າເວັບ
+      </h3>
+
+      <!-- Theme -->
+      <div style="margin-bottom:22px;border:1.5px solid rgba(255,255,255,0.09);border-radius:12px;padding:16px 14px;background:rgba(255,255,255,0.02)">
+        <div style="font-size:.75rem;font-weight:800;color:rgba(255,200,100,0.85);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          ໂໝດສີ (Theme)
+        </div>
+        <div style="display:flex;gap:10px">
+          <button id="btnDark" onclick="setTheme('dark')" style="flex:1;padding:12px;border-radius:10px;border:1.5px solid rgba(255,255,255,0.12);background:#0B1628;color:#fff;font-family:'Noto Sans Lao',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:6px">
+            🌙 Dark
+          </button>
+          <button id="btnLight" onclick="setTheme('light')" style="flex:1;padding:12px;border-radius:10px;border:1.5px solid rgba(0,0,0,0.12);background:#F4F6FB;color:#1a1a2e;font-family:'Noto Sans Lao',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:6px">
+            ☀️ Light
+          </button>
+        </div>
+        <div id="themeStatus" style="margin-top:8px;font-size:.73rem;color:rgba(255,255,255,0.35)">ກຳລັງໂຫລດ...</div>
+      </div>
+
+      <!-- Category layout -->
+      <div style="margin-bottom:22px;border:1.5px solid rgba(255,255,255,0.09);border-radius:12px;padding:16px 14px;background:rgba(255,255,255,0.02)">
+        <div style="font-size:.75rem;font-weight:800;color:rgba(255,200,100,0.85);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Layout ໝວດໝູ່ (ໜ້າຮ້ານ)
+        </div>
+        <div style="display:flex;gap:10px">
+          <button id="btnCol1" onclick="setCatLayout('1col')" style="flex:1;padding:12px;border-radius:10px;border:1.5px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.6);font-family:'Noto Sans Lao',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .18s">
+            <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:6px">
+              <div style="height:8px;background:rgba(255,107,26,0.4);border-radius:3px;width:100%"></div>
+              <div style="height:8px;background:rgba(255,107,26,0.4);border-radius:3px;width:100%"></div>
+            </div>
+            1 ຄໍລໍາ
+          </button>
+          <button id="btnCol2" onclick="setCatLayout('2col')" style="flex:1;padding:12px;border-radius:10px;border:1.5px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.6);font-family:'Noto Sans Lao',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .18s">
+            <div style="display:flex;gap:4px;margin-bottom:6px">
+              <div style="height:18px;background:rgba(255,107,26,0.4);border-radius:3px;flex:1"></div>
+              <div style="height:18px;background:rgba(255,107,26,0.4);border-radius:3px;flex:1"></div>
+            </div>
+            2 ຄໍລໍາ
+          </button>
+        </div>
+        <div id="catLayoutStatus" style="margin-top:8px;font-size:.73rem;color:rgba(255,255,255,0.35)">ກຳລັງໂຫລດ...</div>
+      </div>
+
+      <!-- Card background color -->
+      <div style="margin-bottom:22px;border:1.5px solid rgba(255,255,255,0.09);border-radius:12px;padding:16px 14px;background:rgba(255,255,255,0.02)">
+        <div style="font-size:.75rem;font-weight:800;color:rgba(255,200,100,0.85);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px">
+          🎨 ສີພື້ນຫລັງ ກາດສິນຄ້າ
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px" id="cardColorPresets">
+          <!-- preset swatches rendered by JS -->
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <label style="font-size:.75rem;color:rgba(255,255,255,0.5);flex-shrink:0">ເລືອກສີເອງ:</label>
+          <input type="color" id="cardColorPicker" value="#ffffff"
+            style="width:44px;height:36px;border-radius:8px;border:1.5px solid rgba(255,255,255,0.15);background:none;cursor:pointer;padding:2px"
+            onchange="previewCardColor(this.value)"/>
+          <button onclick="saveCardColor()" style="flex:1;padding:8px 12px;border-radius:8px;border:none;background:linear-gradient(135deg,#FF6B1A,#D94E00);color:#fff;font-family:'Noto Sans Lao',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer">ບັນທຶກ</button>
+          <button onclick="resetCardColor()" style="padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.5);font-family:'Noto Sans Lao',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer">Reset</button>
+        </div>
+        <div id="cardColorStatus" style="margin-top:8px;font-size:.73rem;color:rgba(255,255,255,0.35)">ກຳລັງໂຫລດ...</div>
+      </div>
+
+      <!-- Sort box background color -->
+      <div style="margin-bottom:10px;border:1.5px solid rgba(255,255,255,0.09);border-radius:12px;padding:16px 14px;background:rgba(255,255,255,0.02)">
+        <div style="font-size:.75rem;font-weight:800;color:rgba(255,200,100,0.85);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px">
+          🗂️ ສີພື້ນຫລັງ ກ່ອງຈັດຮຽງ
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px" id="sortColorPresets">
+          <!-- preset swatches rendered by JS -->
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <label style="font-size:.75rem;color:rgba(255,255,255,0.5);flex-shrink:0">ເລືອກສີເອງ:</label>
+          <input type="color" id="sortColorPicker" value="#ffffff"
+            style="width:44px;height:36px;border-radius:8px;border:1.5px solid rgba(255,255,255,0.15);background:none;cursor:pointer;padding:2px"
+            onchange="previewSortColor(this.value)"/>
+          <button onclick="saveSortColor()" style="flex:1;padding:8px 12px;border-radius:8px;border:none;background:linear-gradient(135deg,#FF6B1A,#D94E00);color:#fff;font-family:'Noto Sans Lao',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer">ບັນທຶກ</button>
+          <button onclick="resetSortColor()" style="padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.5);font-family:'Noto Sans Lao',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer">Reset</button>
+        </div>
+        <div id="sortColorStatus" style="margin-top:8px;font-size:.73rem;color:rgba(255,255,255,0.35)">ກຳລັງໂຫລດ...</div>
+      </div>
+
+      <!-- Detail page theme -->
+      <div style="margin-bottom:22px;border:1.5px solid rgba(255,255,255,0.09);border-radius:12px;padding:16px 14px;background:rgba(255,255,255,0.02)">
+        <div style="font-size:.75rem;font-weight:800;color:rgba(255,200,100,0.85);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px">
+          🎨 ປັບສີຣາຍລະອຽດສິນຄ້າ
+        </div>
+        <div style="font-size:.72rem;color:rgba(255,255,255,0.35);margin-bottom:10px">ໜ້າລາຍລະອຽດ (ກົດເຂົ້າສິນຄ້າ) — ສີຕ້ອງຕັດກັນ ຕົວໜັງສືຈາກດຳ↔ຂາວ, ສ້ມ-ຂຽວຄົງເດີມ</div>
+        <div style="display:flex;gap:10px">
+          <button id="btnDetailLight" onclick="setDetailTheme('light')" style="flex:1;padding:14px;border-radius:10px;border:1.5px solid rgba(0,0,0,0.12);background:#F4F6FB;color:#1a1a2e;font-family:'Noto Sans Lao',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:6px">
+            ☀️ ສະຫວ່າງ
+          </button>
+          <button id="btnDetailDark" onclick="setDetailTheme('dark')" style="flex:1;padding:14px;border-radius:10px;border:1.5px solid rgba(255,255,255,0.12);background:#0B1628;color:#fff;font-family:'Noto Sans Lao',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:6px">
+            🌙 ມືດ
+          </button>
+        </div>
+        <div id="detailThemeStatus" style="margin-top:8px;font-size:.73rem;color:rgba(255,255,255,0.35)">ກຳລັງໂຫລດ...</div>
+      </div>
+
+      <!-- Font selector -->
+      <div style="margin-bottom:10px;border:1.5px solid rgba(255,255,255,0.09);border-radius:12px;padding:16px 14px;background:rgba(255,255,255,0.02)">
+        <div style="font-size:.75rem;font-weight:800;color:rgba(255,200,100,0.85);letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:6px">
+          🔤 ເລືອກ Font ໜ້າຮ້ານ
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px" id="fontOptions">
+          <label id="fontOpt1" style="display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:9px;border:1.5px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);cursor:pointer;transition:border-color .18s">
+            <input type="radio" name="fontChoice" value="noto_sans" style="accent-color:#FF6B1A;width:15px;height:15px"/>
+            <div>
+              <div style="font-size:.85rem;font-weight:700;color:#fff;font-family:'Noto Sans Lao',sans-serif">Noto Sans Lao</div>
+              <div style="font-size:.7rem;color:rgba(255,255,255,0.4);margin-top:2px">📌 ທາງການ · ອ່ານງ່າຍ · ແນະນຳ</div>
+            </div>
+          </label>
+          <label id="fontOpt2" style="display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:9px;border:1.5px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);cursor:pointer;transition:border-color .18s">
+            <input type="radio" name="fontChoice" value="noto_serif" style="accent-color:#FF6B1A;width:15px;height:15px"/>
+            <div>
+              <div style="font-size:.85rem;font-weight:700;color:#fff;font-family:'Noto Serif Lao',serif">Noto Serif Lao</div>
+              <div style="font-size:.7rem;color:rgba(255,255,255,0.4);margin-top:2px">📖 Serif · ສວຍງາມ · ຄລາສສິກ</div>
+            </div>
+          </label>
+          <label id="fontOpt3" style="display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:9px;border:1.5px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);cursor:pointer;transition:border-color .18s">
+            <input type="radio" name="fontChoice" value="phetsarath" style="accent-color:#FF6B1A;width:15px;height:15px"/>
+            <div>
+              <div style="font-size:.85rem;font-weight:700;color:#fff">Phetsarath OT</div>
+              <div style="font-size:.7rem;color:rgba(255,255,255,0.4);margin-top:2px">🇱🇦 ພາສາລາວ · ທາງການລາວ · ໝັ້ນຄົງ</div>
+            </div>
+          </label>
+          <label id="fontOpt4" style="display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:9px;border:1.5px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);cursor:pointer;transition:border-color .18s">
+            <input type="radio" name="fontChoice" value="souliyo" style="accent-color:#FF6B1A;width:15px;height:15px"/>
+            <div>
+              <div style="font-size:.85rem;font-weight:700;color:#fff">Souliyo Unicode</div>
+              <div style="font-size:.7rem;color:rgba(255,255,255,0.4);margin-top:2px">✨ ທັນສະໄໝ · ໂຄ້ງມົນ · ນ່າລັກ</div>
+            </div>
+          </label>
+        </div>
+        <button onclick="saveFont()" style="width:100%;margin-top:12px;padding:11px;border-radius:9px;border:none;background:linear-gradient(135deg,#FF6B1A,#D94E00);color:#fff;font-family:'Noto Sans Lao',sans-serif;font-size:.85rem;font-weight:900;cursor:pointer;box-shadow:0 3px 12px rgba(217,78,0,0.3);transition:transform .15s">
+          ບັນທຶກ Font
+        </button>
+        <div id="fontStatus" style="margin-top:8px;font-size:.73rem;color:rgba(255,255,255,0.35)">ກຳລັງໂຫລດ...</div>
+      </div>
+
+    </div>
+  </div>
+
+<!-- LOADING / PROCESSING POPUP -->
+<div id="loadingOverlay" style="position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s">
+  <div style="background:#13203A;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:28px 32px;text-align:center;min-width:200px">
+    <div style="width:38px;height:38px;border:4px solid rgba(255,107,26,0.2);border-top-color:#FF6B1A;border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 14px"></div>
+    <div id="loadingMsg" style="font-size:.88rem;font-weight:700;color:#FF8C42">ກຳລັງບັນທຶກ...</div>
+  </div>
+</div>
+
+<div class="overlay" id="delOverlay" onclick="closeDelOverlay(event)">
+  <div class="confirm-box">
+    <h4>ຢືນຢັນລົບ?</h4>
+    <p id="delMsg">ທ່ານຕ້ອງການລົບສິນຄ້ານີ້ ຈະ ບໍ່ສາມາດ ກູ້ຄືນໄດ້</p>
+    <div class="confirm-btns">
+      <button class="btn-no" onclick="closeDelOverlay()">ຍົກເລີກ</button>
+      <button class="btn-yes" onclick="confirmDel()">ລົບ</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══ SUPABASE CONFIG ══
+const SB_URL = 'https://wsklbzywuzvsdhmmvhiy.supabase.co';
+const SB_KEY = 'sb_publishable_YpJBgsuYZoKgEIsz3lJp_w_1PpK7nrz';
+
+// ══ AUTH (เปลี่ยนเป็นเช็คจาก Supabase) ══
+async function doLogin(){
+  const u = document.getElementById('lu').value.trim();
+  const p = document.getElementById('lp').value.trim();
+  
+  if(!u || !p){
+    document.getElementById('lerr').textContent = 'ກະລຸນາໃສ່ Username ແລະ Password';
+    document.getElementById('lerr').classList.add('show');
+    return;
+  }
+
+  try {
+    const data = await sbFetch(`/rest/v1/admins?username=eq.${encodeURIComponent(u)}&password=eq.${encodeURIComponent(p)}&select=id,username`);
+    if(data && data.length > 0){
+      sessionStorage.setItem('ok','1');
+      sessionStorage.setItem('admin_user', data[0].username);
+      document.getElementById('loginWrap').style.display='none';
+      document.getElementById('appWrap').classList.add('show');
+      document.getElementById('lerr').classList.remove('show');
+      renderList();
+    } else {
+      document.getElementById('lerr').textContent = 'Username ຫຼື Password ບໍ່ຖືກ';
+      document.getElementById('lerr').classList.add('show');
+    }
+  } catch(e){
+    console.error(e);
+    document.getElementById('lerr').textContent = 'ເກີດຂໍ້ຜິດພາດ ກະລຸນາລອງໃໝ່';
+    document.getElementById('lerr').classList.add('show');
+  }
+}
+
+document.getElementById('lp').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+document.getElementById('lu').addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('lp').focus(); });
+
+// ── EYE TOGGLE ──
+function toggleEye(){
+  const inp = document.getElementById('lp');
+  const icon = document.getElementById('eyeIcon');
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  icon.innerHTML = show
+    ? `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>`
+    : `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
+  document.getElementById('eyeBtn').style.color = show ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.25)';
+}
+
+// ── PRICE FORMAT ──
+function formatPriceInput(el){
+  let raw = el.value.replace(/[^0-9]/g,'');
+  if(!raw){ el.value=''; return; }
+  el.value = Number(raw).toLocaleString();
+}
+function getPriceValue(){
+  return parseInt(document.getElementById('f_price').value.replace(/[^0-9]/g,''))||0;
+}
+function setPriceValue(num){
+  document.getElementById('f_price').value = num ? Number(num).toLocaleString() : '';
+}
+
+// ── SEARCH FILTER ──
+function renderFilteredList(){
+  const q = (document.getElementById('searchInput').value||'').toLowerCase().trim();
+  const filtered = q ? products.filter(p => p.title && p.title.toLowerCase().includes(q)) : products;
+  renderGrid(filtered);
+}
+
+function doLogout(){ 
+  sessionStorage.removeItem('ok'); 
+  sessionStorage.removeItem('admin_user');
+  location.reload(); 
+}
+
+if(sessionStorage.getItem('ok')==='1'){
+  document.getElementById('loginWrap').style.display='none';
+  document.getElementById('appWrap').classList.add('show');
+}
+
+// ══ SUPABASE HELPERS ══
+async function sbFetch(path, opts={}){
+  const headers = {
+    'apikey': SB_KEY,
+    'Authorization': 'Bearer ' + SB_KEY,
+    'Content-Type': 'application/json',
+    ...opts.headers
+  };
+  const res = await fetch(SB_URL + path, { ...opts, headers });
+  if(!res.ok){
+    const err = await res.text();
+    throw new Error(err);
+  }
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+let products = [];
+let editId   = null;
+let delId    = null;
+let catFilter= 'all';
+
+// ── TABS ──
+function switchTab(el, pageId){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(pageId).classList.add('active');
+  if(pageId==='tabList') renderList();
+  if(pageId==='tabBanner') loadBannerList();
+  if(pageId==='tabAnnounce') loadAnnounce();
+  if(pageId==='tabWebManage') loadWebConfig();
+  if(pageId==='tabContact') loadContact();
+  if(pageId==='tabCategories') loadCategories();
+  if(pageId==='tabAds') { loadAdsList(); loadAllProductsForAds(); }}
+
+async function openAddTab(){
+  editId = null;
+  document.getElementById('formTitle').textContent = 'ເພີ່ມສິນຄ້າໃໝ່';
+  document.getElementById('f_name').value     = '';
+  document.getElementById('f_price').value    = '';
+  document.getElementById('f_desc').value     = '';
+  resetFormImages([]);
+  await populateCategorySelect('f_cat');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tabAddBtn').classList.add('active');
+  document.getElementById('tabAdd').classList.add('active');
+}
+
+function cancelForm(){
+  document.querySelectorAll('.tab')[0].click();
+}
+
+// ── IMAGE UPLOAD (Supabase Storage) ──
+const STORAGE_BUCKET     = 'product-images';
+const STORAGE_PUBLIC_BASE = `${SB_URL}/storage/v1/object/public/${STORAGE_BUCKET}/`;
+
+let formImages       = []; // { url, path, status:'uploading'|'done'|'error', isNew }
+let pendingDeletePaths = []; // paths of EXISTING images removed during edit — deleted only after save succeeds
+
+function extractStoragePath(url){
+  if(!url || !url.startsWith(STORAGE_PUBLIC_BASE)) return null;
+  return url.slice(STORAGE_PUBLIC_BASE.length);
+}
+
+function resetFormImages(list){
+  formImages = (list||[]).map(url => ({ url, path: extractStoragePath(url), status:'done', isNew:false }));
+  pendingDeletePaths = [];
+  renderImgGrid();
+}
+
+function renderImgGrid(){
+  const wrap = document.getElementById('imgList');
+  if(!wrap) return;
+  wrap.innerHTML = formImages.map((img, i) => `
+    <div class="img-tile">
+      ${img.status === 'uploading'
+        ? `<div class="img-tile-spin"><div class="spinner" style="margin:0;width:20px;height:20px;border-width:2.5px"></div></div>`
+        : img.status === 'error'
+          ? `<div class="img-tile-err">⚠</div>`
+          : `<img src="${img.url}" alt=""/>`}
+      <button class="img-tile-rm" onclick="removeImgTile(${i})" ${img.status==='uploading'?'disabled':''}>×</button>
+    </div>`).join('') + `
+    <label class="img-tile img-tile-add">
+      <input type="file" accept="image/*" multiple onchange="handleFileSelect(this)" style="display:none"/>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span>ເພີ່ມຮູບ</span>
+    </label>`;
+}
+
+async function handleFileSelect(input){
+  const files = [...input.files];
+  input.value = ''; // ให้เลือกไฟล์เดิมซ้ำได้
+  for(const file of files){
+    if(!file.type.startsWith('image/')) continue;
+    const entry = { url:'', path:null, status:'uploading', isNew:true };
+    formImages.push(entry);
+    renderImgGrid();
+    try {
+      const blob = await compressImage(file);
+      const path = `products/${Date.now()}_${Math.random().toString(36).slice(2,8)}.jpg`;
+      await sbStorageUpload(path, blob);
+      entry.url    = STORAGE_PUBLIC_BASE + path;
+      entry.path   = path;
+      entry.status = 'done';
+    } catch(e){
+      console.error(e);
+      entry.status = 'error';
+      showToast('ອັບໂຫລດຮູບບໍ່ສຳເລັດ: ' + e.message, 'err');
+    }
+    renderImgGrid();
+  }
+}
+
+function removeImgTile(i){
+  const img = formImages[i];
+  if(!img || img.status === 'uploading') return;
+  if(img.path){
+    if(img.isNew){
+      // เพิ่งอัปโหลดใน session นี้ ยังไม่ได้ผูกกับสินค้าไหน → ลบออกจาก Storage ได้เลย
+      sbStorageDelete([img.path]).catch(e=>console.warn('storage delete fail', e));
+    } else {
+      // รูปเดิมของสินค้า → รอจนกว่าจะบันทึกสำเร็จก่อนค่อยลบจริง (กันรูปหายถ้ากด "ยกเลิก")
+      pendingDeletePaths.push(img.path);
+    }
+  }
+  formImages.splice(i,1);
+  renderImgGrid();
+}
+
+/* ── ย่อ/บีบอัดรูปก่อนอัปโหลด (canvas resize + JPEG re-encode) ── */
+function compressImage(file, maxDim = 1280, quality = 0.8){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('อ่านไฟล์ไม่ได้'));
+    reader.onload = e => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('ไฟล์รูปเสีย'));
+      img.onload = () => {
+        let { width, height } = img;
+        if(width > maxDim || height > maxDim){
+          if(width > height){ height = Math.round(height * maxDim/width); width = maxDim; }
+          else { width = Math.round(width * maxDim/height); height = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('compress failed')), 'image/jpeg', quality);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ── Supabase Storage REST ── */
+async function sbStorageUpload(path, blob){
+  const res = await fetch(`${SB_URL}/storage/v1/object/${STORAGE_BUCKET}/${path}`, {
+    method: 'POST',
+    headers: {
+      'apikey': SB_KEY,
+      'Authorization': 'Bearer ' + SB_KEY,
+      'Content-Type': blob.type || 'image/jpeg'
+    },
+    body: blob
+  });
+  if(!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+async function sbStorageDelete(paths){
+  if(!paths || !paths.length) return;
+  const res = await fetch(`${SB_URL}/storage/v1/object/${STORAGE_BUCKET}`, {
+    method: 'DELETE',
+    headers: {
+      'apikey': SB_KEY,
+      'Authorization': 'Bearer ' + SB_KEY,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ prefixes: paths })
+  });
+  if(!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+
+
+// ── SAVE ──
+async function saveProduct(){
+  const name     = document.getElementById('f_name').value.trim();
+  const price    = getPriceValue();
+  const cat      = document.getElementById('f_cat').value;
+  const desc  = document.getElementById('f_desc').value.trim();
+
+  if(formImages.some(i => i.status === 'uploading')){
+    showToast('ກຳລັງອັບໂຫລດຮູບຢູ່ ກະລຸນາລໍຖ້າ','err');
+    return;
+  }
+  const imgs  = formImages.filter(i => i.status === 'done').map(i => i.url);
+
+  if(!name || !price){
+    showToast('ໃສ່ຊື່ ແລະ ລາຄາດ້ວຍ','err');
+    return;
+  }
+
+  // ── ກວດຊື່ຊ້ຳໃນໝວດໝູ່ດຽວກັນ (ອະນຸຍາດຕ່າງໝວດ) ──
+  const dupCheck = await sbFetch(`/rest/v1/products?title=eq.${encodeURIComponent(name)}&game=eq.${encodeURIComponent(cat)}&select=id`);
+  const isDup = dupCheck && dupCheck.some(r => r.id !== editId);
+  if(isDup){
+    showToast(`ຊື່ "${name}" ມີຢູ່ໃນ ${cat} ແລ້ວ — ກະລຸນາໃຊ້ຊື່ອື່ນ`, 'err');
+    return;
+  }
+
+  // วันที่ปัจจุบันอัตโนมัติ (เฉพาะตอนเพิ่มใหม่)
+  const now = new Date();
+  const dateDisplay = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
+
+  const payload = {
+    title: name,
+    game: cat,
+    price,
+    status: 'avail',
+    imgs,
+    description: desc,
+    date: editId ? undefined : dateDisplay
+  };
+  if(editId) delete payload.date;
+
+  try {
+    if(editId !== null){
+      showLoading('ກຳລັງອັບເດດສິນຄ້າ...');
+      await sbFetch(`/rest/v1/products?id=eq.${encodeURIComponent(editId)}`, {
+        method: 'PATCH',
+        headers: {'Prefer':'return=minimal'},
+        body: JSON.stringify(payload)
+      });
+      showToast('ອັບເດດສຳເລັດ ✓','ok');
+    } else {
+      showLoading('ກຳລັງເພີ່ມສິນຄ້າ...');
+      await sbFetch('/rest/v1/products', {
+        method: 'POST',
+        headers: {'Prefer':'return=minimal'},
+        body: JSON.stringify(payload)
+      });
+      showToast('ເພີ່ມສຳເລັດ ✓','ok');
+    }
+    editId = null;
+    if(pendingDeletePaths.length){
+      sbStorageDelete(pendingDeletePaths).catch(e=>console.warn('storage cleanup fail', e));
+      pendingDeletePaths = [];
+    }
+    hideLoading();
+    cancelForm();
+    setTimeout(()=>renderList(), 400);
+  } catch(e){
+    console.error(e);
+    hideLoading();
+    showToast('Error: ' + e.message,'err');
+  }
+}
+
+// ── RENDER LIST ──
+function setCatFilter(el, val){
+  document.querySelectorAll('.cf').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  catFilter = val;
+  renderList();
+}
+
+async function renderList(){
+  const grid = document.getElementById('prodGrid');
+  grid.innerHTML = `<div style="grid-column:1/-1;text-align:center"><div class="spinner"></div><div style="color:rgba(255,255,255,0.3);font-size:.8rem">ກຳລັງໂຫລດ...</div></div>`;
+  const si = document.getElementById('searchInput');
+  if(si) si.value = '';
+
+  // Refresh category filter bar dynamically
+  try {
+    const cats = await sbFetch('/rest/v1/categories?select=*&order=sort_order.asc');
+    const bar = document.getElementById('catFilterBar');
+    if(bar && cats && cats.length){
+      bar.innerHTML = `<div class="cf active" onclick="setCatFilter(this,'all')">ທັງໝົດ</div>` +
+        cats.map(c=>`<div class="cf" onclick="setCatFilter(this,'${c.name}')">${c.name}</div>`).join('');
+    }
+  } catch(e){ /* keep existing filter if fails */ }
+
+  try {
+    let url = '/rest/v1/products?select=*&order=created_at.desc';
+    if(catFilter !== 'all') url += `&game=eq.${encodeURIComponent(catFilter)}`;
+    products = await sbFetch(url);
+    document.getElementById('totalCount').textContent = `(${products.length})`;
+    renderGrid(products);
+  } catch(e){
+    grid.innerHTML = `<div class="empty" style="color:#F85149">Error: ${e.message}</div>`;
+  }
+}
+
+function renderGrid(list){
+    const grid = document.getElementById('prodGrid');
+    if(!list.length){
+      grid.innerHTML = `<div class="empty">ຍັງບໍ່ມີສິນຄ້າ — ກົດ "+ ເພີ່ມໃໝ່"</div>`;
+      return;
+    }
+    grid.innerHTML = list.map(p=>`
+      <div class="prod-card">
+        <div class="prod-img">
+          ${p.imgs && p.imgs[0]
+            ? `<img src="${p.imgs[0]}" alt="${p.title}" onerror="this.style.display='none'"/>`
+            : `<div class="no-img" style="font-size:1.2rem;opacity:.15;display:flex;align-items:center;justify-content:center;height:100%;color:#fff">NO IMG</div>`}
+          <div class="${p.status==='sold'?'sold-tag':'avail-tag'}">
+            ${p.status==='sold'?'ຂາຍແລ້ວ':'ພ້ອມຂາຍ'}
+          </div>
+        </div>
+        <div class="prod-body">
+          <div class="prod-name">${p.title}</div>
+          <div class="prod-cat">${p.game}</div>
+          <div class="prod-price">${fmt(p.price)} ກີບ</div>
+          <div class="prod-actions">
+            <button class="pa-btn pa-edit" onclick="editProduct('${p.id}')">ແກ້ໄຂ</button>
+            <button class="pa-btn pa-toggle" onclick="toggleStatus('${p.id}','${p.status}')">${p.status==='sold'?'ເປີດ':'ປິດ'}</button>
+            <button class="pa-btn pa-del" onclick="openDel('${p.id}','${p.title.replace(/'/g,"\\'")}')">ລົບ</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+}
+
+// ── EDIT ──
+async function editProduct(id){
+  try {
+    const data = await sbFetch(`/rest/v1/products?id=eq.${encodeURIComponent(id)}&select=*`);
+    const p = data[0];
+    if(!p) return;
+    editId = id;
+    document.getElementById('formTitle').textContent = 'ແກ້ໄຂສິນຄ້າ';
+    document.getElementById('f_name').value     = p.title;
+    setPriceValue(p.price);
+    document.getElementById('f_desc').value     = p.description||'';
+
+    await populateCategorySelect('f_cat', p.game);
+
+    const imgs = (p.imgs && p.imgs.length) ? p.imgs : [];
+    resetFormImages(imgs);
+
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('tabAddBtn').classList.add('active');
+    document.getElementById('tabAdd').classList.add('active');
+  } catch(e){
+    showToast('Error: ' + e.message,'err');
+  }
+}
+
+// ── TOGGLE STATUS ──
+async function toggleStatus(id, currentStatus){
+  const newStatus = currentStatus==='avail' ? 'sold' : 'avail';
+  try {
+    showLoading(`ກຳລັງປ່ຽນສະຖານະ...`);
+    await sbFetch(`/rest/v1/products?id=eq.${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      headers: {'Prefer':'return=minimal'},
+      body: JSON.stringify({status: newStatus})
+    });
+    hideLoading();
+    showToast(`ປ່ຽນເປັນ ${newStatus==='avail'?'ພ້ອມຂາຍ':'ຂາຍແລ້ວ'} ✓`,'ok');
+    renderList();
+  } catch(e){
+    hideLoading();
+    showToast('Error: ' + e.message,'err');
+  }
+}
+
+// ── DELETE ──
+function openDel(id, name){
+  delId = id;
+  document.getElementById('delMsg').textContent = `ລົບ "${name}" — ຈະ ບໍ່ສາມາດ ກູ້ຄືນໄດ້`;
+  document.getElementById('delOverlay').classList.add('open');
+}
+async function confirmDel(){
+  try {
+    showLoading('ກຳລັງລົບສິນຄ້າ...');
+    const prod = products.find(p => String(p.id) === String(delId));
+    await sbFetch(`/rest/v1/products?id=eq.${encodeURIComponent(delId)}`, { method:'DELETE', headers:{'Prefer':'return=minimal'} });
+    if(prod && prod.imgs && prod.imgs.length){
+      const paths = prod.imgs.map(extractStoragePath).filter(Boolean);
+      if(paths.length) sbStorageDelete(paths).catch(e=>console.warn('storage cleanup fail', e));
+    }
+    closeDelOverlay();
+    hideLoading();
+    renderList();
+    showToast('ລົບສຳເລັດ','ok');
+    delId = null;
+  } catch(e){
+    hideLoading();
+    showToast('Error: ' + e.message,'err');
+  }
+}
+function closeDelOverlay(e){
+  if(!e || e.target===document.getElementById('delOverlay'))
+    document.getElementById('delOverlay').classList.remove('open');
+}
+
+// ── TOAST ──
+let tt;
+function showToast(msg, type='ok'){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  clearTimeout(tt);
+  tt = setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+function fmt(n){ return Number(n).toLocaleString(); }
+
+// ── BANNER ──
+async function loadBannerList(){
+  try{
+    const data = await sbFetch('/rest/v1/banners?select=*&order=sort_order.asc');
+    const el = document.getElementById('bannerList');
+    const allImgs = [...(data||[])];
+    const fallback = 'https://img2.pic.in.th/7887.jpg';
+    if(!allImgs.length){
+      el.innerHTML=`
+        <div style="font-size:.72rem;color:rgba(255,255,255,0.35);margin-bottom:8px">* ຮູບ default (ໃຊ້ເມື່ອ DB ຫວ່າງ)</div>
+        <div style="display:flex;align-items:center;gap:10px;background:#0B1628;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:8px 12px;opacity:.6">
+          <img src="${fallback}" style="width:72px;height:40px;object-fit:cover;border-radius:6px;flex-shrink:0"/>
+          <span style="flex:1;font-size:.72rem;color:rgba(255,255,255,0.4);word-break:break-all">${fallback}</span>
+          <span style="font-size:.68rem;color:rgba(255,255,255,0.3)">auto</span>
+        </div>`;
+      return;
+    }
+    el.innerHTML = allImgs.map(b=>`
+      <div style="display:flex;align-items:center;gap:10px;background:#0B1628;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:8px 12px">
+        <img src="${b.img_url}" style="width:72px;height:40px;object-fit:cover;border-radius:6px;flex-shrink:0"/>
+        <span style="flex:1;font-size:.75rem;color:rgba(255,255,255,0.5);word-break:break-all">${b.img_url}</span>
+        <button onclick="deleteBanner(${b.id})" style="background:rgba(248,81,73,0.15);color:#F85149;border:none;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:.75rem;font-weight:700">ລົບ</button>
+      </div>`).join('');
+  }catch(e){ showToast('Error: '+e.message,'err'); }
+}
+async function addBanner(){
+  const url = document.getElementById('b_url').value.trim();
+  if(!url){ showToast('ໃສ່ URL ດ້ວຍ','err'); return; }
+  try{
+    showLoading('ກຳລັງເພີ່ມແບນເນີ...');
+    await sbFetch('/rest/v1/banners', { method:'POST', headers:{'Prefer':'return=minimal'}, body: JSON.stringify({img_url: url, sort_order: Date.now()}) });
+    document.getElementById('b_url').value = '';
+    hideLoading();
+    showToast('ເພີ່ມແບນເນີສຳເລັດ','ok');
+    loadBannerList();
+  }catch(e){ hideLoading(); showToast('Error: '+e.message,'err'); }
+}
+async function deleteBanner(id){
+  try{
+    showLoading('ກຳລັງລົບແບນເນີ...');
+    await sbFetch(`/rest/v1/banners?id=eq.${id}`, { method:'DELETE' });
+    hideLoading();
+    showToast('ລົບແລ້ວ','ok');
+    loadBannerList();
+  }catch(e){ hideLoading(); showToast('Error: '+e.message,'err'); }
+}
+
+// ── ANNOUNCEMENT ──
+async function loadAnnounce(){
+  try{
+    const data = await sbFetch('/rest/v1/announcements?select=*&order=created_at.desc&limit=1');
+    const el = document.getElementById('ann_current');
+    if(data && data.length){
+      document.getElementById('ann_msg').value = data[0].message;
+      el.innerHTML = `ປະກາດປັດຈຸບັນ: <span style="color:#FF8C42">${data[0].message}</span><br>ສະຖານະ: ${data[0].is_active ? '🟢 ເປີດໃຊ້' : '🔴 ປິດ'}`;
+    } else {
+      el.textContent = 'ຍັງບໍ່ມີປະກາດ';
+    }
+  }catch(e){ showToast('Error: '+e.message,'err'); }
+}
+async function saveAnnounce(){
+  const msg = document.getElementById('ann_msg').value.trim();
+  if(!msg){ showToast('ໃສ່ຂໍ້ຄວາມດ້ວຍ','err'); return; }
+  try{
+    showLoading('ກຳລັງບັນທຶກປະກາດ...');
+    await sbFetch('/rest/v1/announcements?is_active=eq.true', { method:'DELETE', headers:{'Prefer':'return=minimal'} });
+    await sbFetch('/rest/v1/announcements', { method:'POST', headers:{'Prefer':'return=minimal'}, body: JSON.stringify({message: msg, is_active: true}) });
+    hideLoading();
+    showToast('ບັນທຶກປະກາດສຳເລັດ ✓','ok');
+    loadAnnounce();
+  }catch(e){ hideLoading(); showToast('Error: '+e.message,'err'); }
+}
+async function clearAnnounce(){
+  try{
+    showLoading('ກຳລັງລົບປະກາດ...');
+    await sbFetch('/rest/v1/announcements?is_active=eq.true', { method:'DELETE', headers:{'Prefer':'return=minimal'} });
+    document.getElementById('ann_msg').value = '';
+    document.getElementById('ann_current').textContent = 'ຍັງບໍ່ມີປະກາດ';
+    hideLoading();
+    showToast('ລົບປະກາດແລ້ວ','ok');
+  }catch(e){ hideLoading(); showToast('Error: '+e.message,'err'); }
+}
+
+// ── LOADING POPUP ──
+function showLoading(msg='ກຳລັງບັນທຶກ...'){
+  document.getElementById('loadingMsg').textContent = msg;
+  const el = document.getElementById('loadingOverlay');
+  el.style.opacity = '1';
+  el.style.pointerEvents = 'all';
+}
+function hideLoading(){
+  const el = document.getElementById('loadingOverlay');
+  el.style.opacity = '0';
+  el.style.pointerEvents = 'none';
+}
+
+// ── WEB MANAGE ──
+const COLOR_PRESETS = [
+  {label:'ຂາວ',val:'#ffffff'},
+  {label:'ຊ້ຳ',val:'#162444'},
+  {label:'ໜ້ຳຕານ',val:'#1e1a14'},
+  {label:'ຂຽວ',val:'#0f2318'},
+  {label:'ມ່ວງ',val:'#1a1030'},
+  {label:'ສົ້ມ',val:'#fff3ec'},
+  {label:'ຟ້າ',val:'#e8f4fb'},
+  {label:'ຊ້ຳ2',val:'#13203A'},
+];
+
+function renderColorPresets(containerId, onClickFn, currentVal){
+  const c = document.getElementById(containerId);
+  if(!c) return;
+  c.innerHTML = COLOR_PRESETS.map(p=>`
+    <div onclick="${onClickFn}('${p.val}')"
+      title="${p.label}"
+      style="width:32px;height:32px;border-radius:8px;background:${p.val};cursor:pointer;border:2.5px solid ${currentVal===p.val?'#FF6B1A':'rgba(255,255,255,0.18)'};transition:border-color .15s;flex-shrink:0"
+    ></div>`).join('');
+}
+
+async function loadWebConfig(){
+  try{
+    const data = await sbFetch('/rest/v1/web_config?select=*&limit=1');
+    if(data && data.length){
+      const cfg = data[0];
+      updateThemeButtons(cfg.theme || 'dark');
+      updateLayoutButtons(cfg.cat_layout || '1col');
+      document.getElementById('themeStatus').textContent = `ປັດຈຸບັນ: ${cfg.theme==='light'?'☀️ Light':'🌙 Dark'}`;
+      document.getElementById('catLayoutStatus').textContent = `ປັດຈຸບັນ: ${cfg.cat_layout==='2col'?'2 ຄໍລໍາ':'1 ຄໍລໍາ'}`;
+
+      const cardCol = cfg.card_bg || '#ffffff';
+      const sortCol = cfg.sort_bg || '#ffffff';
+      document.getElementById('cardColorPicker').value = cardCol;
+      document.getElementById('sortColorPicker').value = sortCol;
+      document.getElementById('cardColorStatus').textContent = `ປັດຈຸບັນ: ${cardCol}`;
+      document.getElementById('sortColorStatus').textContent = `ປັດຈຸບັນ: ${sortCol}`;
+      renderColorPresets('cardColorPresets','pickCardColor', cardCol);
+      renderColorPresets('sortColorPresets','pickSortColor', sortCol);
+
+      // Load font
+      const font = cfg.font || 'noto_sans';
+      highlightFontOption(font);
+      const fontLabels = {noto_sans:'Noto Sans Lao',noto_serif:'Noto Serif Lao',phetsarath:'Phetsarath OT',souliyo:'Souliyo Unicode'};
+      document.getElementById('fontStatus').textContent = `ປັດຈຸບັນ: ${fontLabels[font]||font}`;
+
+      // Load detail theme
+      const dTheme = cfg.detail_theme || 'light';
+      updateDetailThemeButtons(dTheme);
+      document.getElementById('detailThemeStatus').textContent = `ປັດຈຸບັນ: ${dTheme==='dark'?'🌙 ມືດ':'☀️ ສະຫວ່າງ'}`;
+    } else {
+      renderColorPresets('cardColorPresets','pickCardColor','#ffffff');
+      renderColorPresets('sortColorPresets','pickSortColor','#ffffff');
+      highlightFontOption('noto_sans');
+      document.getElementById('fontStatus').textContent = 'ປັດຈຸບັນ: Noto Sans Lao';
+      updateDetailThemeButtons('light');
+      document.getElementById('detailThemeStatus').textContent = 'ປັດຈຸບັນ: ☀️ ສະຫວ່າງ';
+    }
+  }catch(e){
+    renderColorPresets('cardColorPresets','pickCardColor','#ffffff');
+    renderColorPresets('sortColorPresets','pickSortColor','#ffffff');
+    highlightFontOption('noto_sans');
+  }
+}
+
+async function saveFont(){
+  const sel = document.querySelector('input[name="fontChoice"]:checked');
+  if(!sel){ showToast('ກະລຸນາເລືອກ Font','err'); return; }
+  const val = sel.value;
+  showLoading('ກຳລັງບັນທຶກ Font...');
+  try{
+    await upsertWebConfig({font: val});
+    document.getElementById('fontStatus').textContent = `ປັດຈຸບັນ: ${val}`;
+    highlightFontOption(val);
+    showToast('ບັນທຶກ Font ສຳເລັດ ✓','ok');
+  }catch(e){ showToast('Error: '+e.message,'err'); }
+  finally{ hideLoading(); }
+}
+
+function highlightFontOption(val){
+  ['noto_sans','noto_serif','phetsarath','souliyo'].forEach((f,i)=>{
+    const el = document.getElementById(`fontOpt${i+1}`);
+    if(el){
+      el.style.borderColor = f===val ? '#FF6B1A' : 'rgba(255,255,255,0.1)';
+      el.style.background = f===val ? 'rgba(255,107,26,0.07)' : 'rgba(255,255,255,0.03)';
+    }
+  });
+  const radio = document.querySelector(`input[name="fontChoice"][value="${val}"]`);
+  if(radio) radio.checked = true;
+}
+
+// ── SQL ສຳລັບ Supabase (ເພີ່ມ column font ໃນ web_config) ──
+/*
+  ALTER TABLE web_config ADD COLUMN IF NOT EXISTS font TEXT DEFAULT 'noto_sans';
+*/
+
+// card color
+function pickCardColor(val){
+  document.getElementById('cardColorPicker').value = val;
+  previewCardColor(val);
+}
+function previewCardColor(val){
+  renderColorPresets('cardColorPresets','pickCardColor', val);
+}
+async function saveCardColor(){
+  const val = document.getElementById('cardColorPicker').value;
+  showLoading('ກຳລັງບັນທຶກສີກາດ...');
+  try{
+    await upsertWebConfig({card_bg: val});
+    document.getElementById('cardColorStatus').textContent = `ປັດຈຸບັນ: ${val}`;
+    showToast('ບັນທຶກສີກາດສຳເລັດ ✓','ok');
+  }catch(e){ showToast('Error: '+e.message,'err'); }
+  finally{ hideLoading(); }
+}
+async function resetCardColor(){
+  document.getElementById('cardColorPicker').value = '#ffffff';
+  previewCardColor('#ffffff');
+  showLoading('ກຳລັງ Reset...');
+  try{
+    await upsertWebConfig({card_bg:'#ffffff'});
+    document.getElementById('cardColorStatus').textContent = `ປັດຈຸບັນ: #ffffff`;
+    showToast('Reset ສຳເລັດ','ok');
+  }catch(e){ showToast('Error: '+e.message,'err'); }
+  finally{ hideLoading(); }
+}
+
+// sort color
+function pickSortColor(val){
+  document.getElementById('sortColorPicker').value = val;
+  previewSortColor(val);
+}
+function previewSortColor(val){
+  renderColorPresets('sortColorPresets','pickSortColor', val);
+}
+async function saveSortColor(){
+  const val = document.getElementById('sortColorPicker').value;
+  showLoading('ກຳລັງບັນທຶກສີກ່ອງຈັດຮຽງ...');
+  try{
+    await upsertWebConfig({sort_bg: val});
+    document.getElementById('sortColorStatus').textContent = `ປັດຈຸບັນ: ${val}`;
+    showToast('ບັນທຶກສີກ່ອງຈັດຮຽງສຳເລັດ ✓','ok');
+  }catch(e){ showToast('Error: '+e.message,'err'); }
+  finally{ hideLoading(); }
+}
+async function resetSortColor(){
+  document.getElementById('sortColorPicker').value = '#ffffff';
+  previewSortColor('#ffffff');
+  showLoading('ກຳລັງ Reset...');
+  try{
+    await upsertWebConfig({sort_bg:'#ffffff'});
+    document.getElementById('sortColorStatus').textContent = `ປັດຈຸບັນ: #ffffff`;
+    showToast('Reset ສຳເລັດ','ok');
+  }catch(e){ showToast('Error: '+e.message,'err'); }
+  finally{ hideLoading(); }
+}
+
+function updateThemeButtons(val){
+  const dark = document.getElementById('btnDark');
+  const light = document.getElementById('btnLight');
+  if(dark) dark.style.outline = val==='dark' ? '2.5px solid #FF6B1A' : 'none';
+  if(light) light.style.outline = val==='light' ? '2.5px solid #FF6B1A' : 'none';
+}
+function updateLayoutButtons(val){
+  const c1 = document.getElementById('btnCol1');
+  const c2 = document.getElementById('btnCol2');
+  if(c1) c1.style.outline = val==='1col' ? '2.5px solid #FF6B1A' : 'none';
+  if(c2) c2.style.outline = val==='2col' ? '2.5px solid #FF6B1A' : 'none';
+}
+
+async function setDetailTheme(val){
+  showLoading('ກຳລັງອັບເດດ...');
+  try{
+    await upsertWebConfig({detail_theme: val});
+    updateDetailThemeButtons(val);
+    document.getElementById('detailThemeStatus').textContent = `ປັດຈຸບັນ: ${val==='dark'?'🌙 ມືດ':'☀️ ສະຫວ່າງ'}`;
+    showToast('ອັບເດດສີຣາຍລະອຽດສຳເລັດ ✓','ok');
+  }catch(e){ showToast('Error: '+e.message,'err'); }
+  finally{ hideLoading(); }
+}
+function updateDetailThemeButtons(val){
+  const light = document.getElementById('btnDetailLight');
+  const dark  = document.getElementById('btnDetailDark');
+  if(light) light.style.outline = val==='light' ? '2.5px solid #FF6B1A' : 'none';
+  if(dark)  dark.style.outline  = val==='dark'  ? '2.5px solid #FF6B1A' : 'none';
+}
+
+
+async function setTheme(val){
+  showLoading('ກຳລັງອັບເດດ Theme...');
+  try{
+    await upsertWebConfig({theme: val});
+    updateThemeButtons(val);
+    document.getElementById('themeStatus').textContent = `ປັດຈຸບັນ: ${val==='light'?'☀️ Light':'🌙 Dark'}`;
+    showToast('ອັບເດດ Theme ສຳເລັດ ✓','ok');
+  }catch(e){ showToast('Error: '+e.message,'err'); }
+  finally{ hideLoading(); }
+}
+
+async function setCatLayout(val){
+  showLoading('ກຳລັງອັບເດດ Layout...');
+  try{
+    await upsertWebConfig({cat_layout: val});
+    updateLayoutButtons(val);
+    document.getElementById('catLayoutStatus').textContent = `ປັດຈຸບັນ: ${val==='2col'?'2 ຄໍລໍາ':'1 ຄໍລໍາ'}`;
+    showToast('ອັບເດດ Layout ສຳເລັດ ✓','ok');
+  }catch(e){ showToast('Error: '+e.message,'err'); }
+  finally{ hideLoading(); }
+}
+
+async function upsertWebConfig(patch){
+  // try PATCH first (record id=1), then POST if not exists
+  try{
+    const existing = await sbFetch('/rest/v1/web_config?select=id&limit=1');
+    if(existing && existing.length){
+      await sbFetch(`/rest/v1/web_config?id=eq.${existing[0].id}`,{
+        method:'PATCH', headers:{'Prefer':'return=minimal'}, body:JSON.stringify(patch)
+      });
+    } else {
+      await sbFetch('/rest/v1/web_config',{
+        method:'POST', headers:{'Prefer':'return=minimal'}, body:JSON.stringify({theme:'dark',cat_layout:'1col',...patch})
+      });
+    }
+  }catch(e){ throw e; }
+}
+
+
+// ══════════════════════════════
+// ── HELPER: populate category select ──
+// ══════════════════════════════
+async function populateCategorySelect(selectId, selectedVal){
+  const sel = document.getElementById(selectId);
+  if(!sel) return;
+  try {
+    const cats = await sbFetch('/rest/v1/categories?select=*&order=sort_order.asc');
+    if(cats && cats.length){
+      sel.innerHTML = cats.map(c=>`<option value="${c.name}" ${c.name===selectedVal?'selected':''}>${c.name}</option>`).join('');
+    } else {
+      sel.innerHTML = `<option value="">-- ຍັງບໍ່ມີໝວດໝູ່ --</option>`;
+    }
+  } catch(e){
+    sel.innerHTML = `<option value="Mobile Legends" ${selectedVal==='Mobile Legends'?'selected':''}>Mobile Legends</option>
+                     <option value="Free Fire" ${selectedVal==='Free Fire'?'selected':''}>Free Fire</option>`;
+  }
+}
+
+// ══════════════════════════════
+// ── CATEGORIES ──
+// ══════════════════════════════
+let editCatId = null;
+
+async function loadCategories(){
+  const el = document.getElementById('categoryList');
+  el.innerHTML = `<div style="text-align:center;padding:20px;color:rgba(255,255,255,0.3)">ກຳລັງໂຫລດ...</div>`;
+  try {
+    const data = await sbFetch('/rest/v1/categories?select=*&order=sort_order.asc');
+    if(!data || !data.length){
+      el.innerHTML = `<div style="text-align:center;padding:20px;color:rgba(255,255,255,0.25);font-size:.82rem">ຍັງບໍ່ມີໝວດໝູ່ — ເພີ່ມດ້ານເທິງ</div>`;
+      return;
+    }
+    el.innerHTML = data.map(c=>`
+      <div style="display:flex;align-items:center;gap:10px;background:#0B1628;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:10px 12px">
+        ${c.img_url ? `<img src="${c.img_url}" style="width:52px;height:36px;object-fit:cover;border-radius:6px;flex-shrink:0" onerror="this.style.display='none'"/>` : `<div style="width:52px;height:36px;background:rgba(255,107,26,0.1);border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:rgba(255,107,26,0.5)">NO IMG</div>`}
+        <span style="flex:1;font-size:.85rem;font-weight:700">${c.name}</span>
+        <button onclick="editCategory(${c.id},'${c.name.replace(/'/g,"\\'")}','${(c.img_url||'').replace(/'/g,"\\'")}' )"
+          style="background:rgba(88,166,255,0.12);color:#58A6FF;border:1px solid rgba(88,166,255,0.2);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:.72rem;font-weight:700">ແກ້ໄຂ</button>
+        <button onclick="deleteCategory(${c.id})"
+          style="background:rgba(248,81,73,0.1);color:#F85149;border:1px solid rgba(248,81,73,0.15);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:.72rem;font-weight:700">ລົບ</button>
+      </div>`).join('');
+  } catch(e){ el.innerHTML = `<div style="color:#F85149;font-size:.8rem">${e.message}</div>`; }
+}
+
+function editCategory(id, name, img){
+  editCatId = id;
+  document.getElementById('cat_name').value = name;
+  document.getElementById('cat_img').value  = img;
+  document.getElementById('catFormLabel').textContent = '✏️ ແກ້ໄຂໝວດໝູ່';
+}
+
+function cancelCatEdit(){
+  editCatId = null;
+  document.getElementById('cat_name').value = '';
+  document.getElementById('cat_img').value  = '';
+  document.getElementById('catFormLabel').textContent = '➕ ເພີ່ມໝວດໝູ່ໃໝ່';
+}
+
+async function saveCategory(){
+  const name = document.getElementById('cat_name').value.trim();
+  const img  = document.getElementById('cat_img').value.trim();
+  if(!name){ showToast('ໃສ່ຊື່ໝວດໝູ່ດ້ວຍ','err'); return; }
+  try {
+    showLoading('ກຳລັງບັນທຶກໝວດໝູ່...');
+    if(editCatId){
+      await sbFetch(`/rest/v1/categories?id=eq.${editCatId}`,{
+        method:'PATCH', headers:{'Prefer':'return=minimal'},
+        body: JSON.stringify({name, img_url: img||null})
+      });
+      showToast('ອັບເດດໝວດໝູ່ສຳເລັດ ✓','ok');
+    } else {
+      await sbFetch('/rest/v1/categories',{
+        method:'POST', headers:{'Prefer':'return=minimal'},
+        body: JSON.stringify({name, img_url: img||null, sort_order: Date.now()})
+      });
+      showToast('ເພີ່ມໝວດໝູ່ສຳເລັດ ✓','ok');
+    }
+    cancelCatEdit();
+    hideLoading();
+    loadCategories();
+  } catch(e){ hideLoading(); showToast('Error: '+e.message,'err'); }
+}
+
+async function deleteCategory(id){
+  if(!confirm('ລົບໝວດໝູ່ນີ້?')) return;
+  try {
+    showLoading('ກຳລັງລົບ...');
+    await sbFetch(`/rest/v1/categories?id=eq.${id}`,{ method:'DELETE' });
+    hideLoading();
+    showToast('ລົບໝວດໝູ່ແລ້ວ','ok');
+    loadCategories();
+  } catch(e){ hideLoading(); showToast('Error: '+e.message,'err'); }
+}
+
+// ══════════════════════════════
+// ── ADS ──
+// ══════════════════════════════
+let currentAdType = 'internal';
+let selectedAdProduct = null;
+let allProductsCache = [];
+
+function setAdType(type){
+  currentAdType = type;
+  selectedAdProduct = null;
+  document.getElementById('adSelectedProduct').style.display = 'none';
+  document.getElementById('adProductResults').innerHTML = '';
+  if(type === 'internal'){
+    document.getElementById('adFormInternal').style.display = 'block';
+    document.getElementById('adFormExternal').style.display = 'none';
+    document.getElementById('adTypeInternal').style.borderColor = 'rgba(255,107,26,0.5)';
+    document.getElementById('adTypeInternal').style.background  = 'rgba(255,107,26,0.1)';
+    document.getElementById('adTypeInternal').style.color       = '#FF8C42';
+    document.getElementById('adTypeExternal').style.borderColor = 'rgba(255,255,255,0.1)';
+    document.getElementById('adTypeExternal').style.background  = 'rgba(255,255,255,0.04)';
+    document.getElementById('adTypeExternal').style.color       = 'rgba(255,255,255,0.5)';
+  } else {
+    document.getElementById('adFormInternal').style.display = 'none';
+    document.getElementById('adFormExternal').style.display = 'block';
+    document.getElementById('adTypeExternal').style.borderColor = 'rgba(255,107,26,0.5)';
+    document.getElementById('adTypeExternal').style.background  = 'rgba(255,107,26,0.1)';
+    document.getElementById('adTypeExternal').style.color       = '#FF8C42';
+    document.getElementById('adTypeInternal').style.borderColor = 'rgba(255,255,255,0.1)';
+    document.getElementById('adTypeInternal').style.background  = 'rgba(255,255,255,0.04)';
+    document.getElementById('adTypeInternal').style.color       = 'rgba(255,255,255,0.5)';
+  }
+}
+
+async function loadAllProductsForAds(){
+  try {
+    allProductsCache = await sbFetch('/rest/v1/products?select=id,title,game,imgs,price&order=created_at.desc') || [];
+  } catch(e){ allProductsCache = []; }
+  // Show all products immediately when tab opens
+  _renderAdProductList(allProductsCache);
+}
+
+function _renderAdProductList(list){
+  const el = document.getElementById('adProductResults');
+  if(!el) return;
+  if(!list.length){
+    el.innerHTML = `<div style="font-size:.78rem;color:rgba(255,255,255,0.3);padding:12px;text-align:center">ບໍ່ພົບສິນຄ້າ</div>`;
+    return;
+  }
+  el.innerHTML = list.map(p=>`
+    <div onclick="selectAdProduct(${JSON.stringify(p).replace(/"/g,'&quot;')})"
+      id="adprod_${p.id}"
+      style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:#0B1628;cursor:pointer;transition:border-color .15s"
+      onmouseover="this.style.borderColor='rgba(255,107,26,0.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.06)'">
+      ${p.imgs&&p.imgs[0] ? `<img src="${p.imgs[0]}" style="width:48px;height:34px;object-fit:cover;border-radius:5px;flex-shrink:0"/>` : '<div style="width:48px;height:34px;background:rgba(255,255,255,0.05);border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.6rem;color:rgba(255,255,255,0.2)">NO IMG</div>'}
+      <div style="flex:1;min-width:0">
+        <div style="font-size:.8rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.title}</div>
+        <div style="font-size:.68rem;color:rgba(255,255,255,0.35);margin-top:1px">${p.game} · ${Number(p.price).toLocaleString()} ກີບ</div>
+      </div>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,107,26,0.5)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>`).join('');
+}
+
+function searchAdProducts(){
+  const q = (document.getElementById('adProductSearch').value||'').toLowerCase().trim();
+  const filtered = q
+    ? allProductsCache.filter(p => p.title && p.title.toLowerCase().includes(q))
+    : allProductsCache;
+  _renderAdProductList(filtered);
+}
+
+function selectAdProduct(p){
+  selectedAdProduct = p;
+  // Highlight selected in list
+  document.querySelectorAll('[id^="adprod_"]').forEach(el => {
+    el.style.borderColor = 'rgba(255,255,255,0.06)';
+    el.style.background  = '#0B1628';
+  });
+  const sel = document.getElementById('adprod_' + p.id);
+  if(sel){ sel.style.borderColor='rgba(37,211,102,0.4)'; sel.style.background='rgba(37,211,102,0.05)'; }
+  const el = document.getElementById('adSelectedProduct');
+  el.style.display = 'block';
+  el.innerHTML = `✓ ເລືອກແລ້ວ: <strong>${p.title}</strong> (${p.game})`;
+}
+
+async function saveAd(){
+  let payload = {};
+  if(currentAdType === 'internal'){
+    if(!selectedAdProduct){ showToast('ກະລຸນາເລືອກສິນຄ້າກ່ອນ','err'); return; }
+    payload = {
+      type: 'internal',
+      product_id: selectedAdProduct.id,
+      title: selectedAdProduct.title,
+      img_url: (selectedAdProduct.imgs&&selectedAdProduct.imgs[0]) || null,
+      dest_url: null,
+      sort_order: Date.now()
+    };
+  } else {
+    const img  = document.getElementById('ad_img_url').value.trim();
+    const dest = document.getElementById('ad_dest_url').value.trim();
+    const title= document.getElementById('ad_title').value.trim();
+    if(!img || !dest){ showToast('ໃສ່ URL ຮູບ ແລະ URL ປາຍທາງດ້ວຍ','err'); return; }
+    payload = { type:'external', product_id:null, title:title||'ໂຄສະນາ', img_url:img, dest_url:dest, sort_order:Date.now() };
+  }
+  try {
+    showLoading('ກຳລັງເພີ່ມໂຄສະນາ...');
+    await sbFetch('/rest/v1/ads',{ method:'POST', headers:{'Prefer':'return=minimal'}, body:JSON.stringify(payload) });
+    selectedAdProduct = null;
+    document.getElementById('adSelectedProduct').style.display = 'none';
+    document.getElementById('ad_img_url').value  = '';
+    document.getElementById('ad_dest_url').value = '';
+    document.getElementById('ad_title').value    = '';
+    hideLoading();
+    showToast('ເພີ່ມໂຄສະນາສຳເລັດ ✓','ok');
+    loadAdsList();
+  } catch(e){ hideLoading(); showToast('Error: '+e.message,'err'); }
+}
+
+async function loadAdsList(){
+  const el = document.getElementById('adsList');
+  el.innerHTML = `<div style="text-align:center;padding:20px;color:rgba(255,255,255,0.3)">ກຳລັງໂຫລດ...</div>`;
+  try {
+    const data = await sbFetch('/rest/v1/ads?select=*&order=sort_order.asc') || [];
+    if(!data.length){
+      el.innerHTML = `<div style="text-align:center;padding:20px;color:rgba(255,255,255,0.25);font-size:.82rem">ຍັງບໍ່ມີໂຄສະນາ</div>`;
+      return;
+    }
+    el.innerHTML = data.map(a=>`
+      <div style="display:flex;align-items:center;gap:10px;background:#0B1628;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:10px 12px">
+        ${a.img_url ? `<img src="${a.img_url}" style="width:64px;height:40px;object-fit:cover;border-radius:6px;flex-shrink:0" onerror="this.style.display='none'"/>` : '<div style="width:64px;height:40px;background:rgba(255,255,255,0.04);border-radius:6px;flex-shrink:0"></div>'}
+        <div style="flex:1;min-width:0">
+          <div style="font-size:.8rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${a.title||'—'}</div>
+          <div style="font-size:.65rem;color:rgba(255,255,255,0.3);margin-top:2px">${a.type==='internal'?'🎮 ສິນຄ້າໃນເວັບ':'🌐 ລິ້ງພາຍນອກ'}</div>
+        </div>
+        <button onclick="deleteAd(${a.id})"
+          style="background:rgba(248,81,73,0.1);color:#F85149;border:1px solid rgba(248,81,73,0.15);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:.72rem;font-weight:700;flex-shrink:0">ລົບ</button>
+      </div>`).join('');
+  } catch(e){ el.innerHTML = `<div style="color:#F85149;font-size:.8rem">${e.message}</div>`; }
+}
+
+async function deleteAd(id){
+  try {
+    showLoading('ກຳລັງລົບ...');
+    await sbFetch(`/rest/v1/ads?id=eq.${id}`,{ method:'DELETE' });
+    hideLoading();
+    showToast('ລົບໂຄສະນາແລ້ວ','ok');
+    loadAdsList();
+  } catch(e){ hideLoading(); showToast('Error: '+e.message,'err'); }
+}
+
+// ══════════════════════════════
+// ── CONTACT MANAGEMENT ──
+// ══════════════════════════════
+async function loadContact(){
+  try {
+    const data = await sbFetch('/rest/v1/contacts?select=*&limit=1');
+    if(data && data.length){
+      const c = data[0];
+      document.getElementById('ct_buy_wa').value       = c.buy_wa_number||c.wa_sell_number||'';
+      document.getElementById('ct_fb_url').value       = c.facebook_url||'';
+      document.getElementById('ct_fb_label').value     = c.facebook_label||'';
+      document.getElementById('ct_tt_url').value       = c.tiktok_url||'';
+      document.getElementById('ct_tt_label').value     = c.tiktok_label||'';
+      document.getElementById('ct_wa_buy').value       = c.wa_buy_number||'';
+      document.getElementById('ct_wa_buy_label').value = c.wa_buy_label||'';
+      document.getElementById('ct_wa_sell').value      = c.wa_sell_number||'';
+      document.getElementById('ct_wa_sell_label').value= c.wa_sell_label||'';
+      document.getElementById('contactSaveStatus').textContent = 'ໂຫລດຂໍ້ມູນສຳເລັດ ✓';
+    }
+  } catch(e){ showToast('Error loading contact: '+e.message,'err'); }
+}
+
+async function saveContact(){
+  const payload = {
+    buy_wa_number:  document.getElementById('ct_buy_wa').value.trim(),
+    facebook_url:   document.getElementById('ct_fb_url').value.trim(),
+    facebook_label: document.getElementById('ct_fb_label').value.trim(),
+    tiktok_url:     document.getElementById('ct_tt_url').value.trim(),
+    tiktok_label:   document.getElementById('ct_tt_label').value.trim(),
+    wa_buy_number:  document.getElementById('ct_wa_buy').value.trim(),
+    wa_buy_label:   document.getElementById('ct_wa_buy_label').value.trim(),
+    wa_sell_number: document.getElementById('ct_wa_sell').value.trim(),
+    wa_sell_label:  document.getElementById('ct_wa_sell_label').value.trim(),
+  };
+  try {
+    showLoading('ກຳລັງບັນທຶກຂໍ້ມູນຕິດຕໍ່...');
+    const existing = await sbFetch('/rest/v1/contacts?select=id&limit=1');
+    if(existing && existing.length){
+      await sbFetch(`/rest/v1/contacts?id=eq.${existing[0].id}`,{
+        method:'PATCH', headers:{'Prefer':'return=minimal'}, body:JSON.stringify(payload)
+      });
+    } else {
+      await sbFetch('/rest/v1/contacts',{
+        method:'POST', headers:{'Prefer':'return=minimal'}, body:JSON.stringify(payload)
+      });
+    }
+    hideLoading();
+    showToast('ບັນທຶກຂໍ້ມູນຕິດຕໍ່ສຳເລັດ ✓','ok');
+    document.getElementById('contactSaveStatus').textContent = 'ບັນທຶກສຳເລັດ ✓ — ໜ້າ contact.html ຈະດຶງຂໍ້ມູນໃໝ່ທັນທີ';
+  } catch(e){ hideLoading(); showToast('Error: '+e.message,'err'); }
+}
+
+// init setAdType on load
+setAdType('internal');
+
+// INIT
+if(sessionStorage.getItem('ok')==='1') renderList();
+</script>
+</body>
+</html>
