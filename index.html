@@ -82,6 +82,9 @@
     .img-tile-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px dashed rgba(255,255,255,0.15);color:rgba(255,255,255,0.4);cursor:pointer;font-size:.62rem;font-weight:700;text-align:center;transition:all .18s}
     .img-tile-add:hover{border-color:rgba(255,107,26,0.4);color:#FF8C42}
 
+    .img-tile-preview{position:relative;display:inline-flex;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);background:#0B1628;max-width:100%}
+    .img-tile-preview img{display:block;max-width:260px;max-height:200px;width:auto;height:auto;object-fit:contain}
+
     /* Extras (key-value) */
     .extra-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
     .extra-row input{flex:1}
@@ -273,8 +276,8 @@
           <input type="text" id="cat_name" placeholder="ເຊັ່ນ: Mobile Legends, Free Fire..."/>
         </div>
         <div class="field">
-          <label>URL ຮູບໝວດໝູ່</label>
-          <input type="url" id="cat_img" placeholder="https://... ລິ້ງຮູບໝວດໝູ່"/>
+          <label>ຮູບໝວດໝູ່</label>
+          <div id="catImgTile"></div>
         </div>
         <div style="display:flex;gap:8px;margin-top:4px">
           <button class="btn-save" style="flex:1" onclick="saveCategory()">ບັນທຶກ</button>
@@ -326,8 +329,8 @@
       <!-- External: image link + destination -->
       <div id="adFormExternal" style="display:none">
         <div class="field">
-          <label>URL ຮູບໂຄສະນາ *</label>
-          <input type="url" id="ad_img_url" placeholder="https://... ລິ້ງຮູບ"/>
+          <label>ຮູບໂຄສະນາ *</label>
+          <div class="img-upload-grid" id="adImgTile" style="grid-template-columns:88px"></div>
         </div>
         <div class="field">
           <label>URL ປາຍທາງ (ກົດແລ້ວໄປໃສ) *</label>
@@ -450,11 +453,8 @@
     <div class="form-card" style="max-width:600px">
       <h3>ຈັດການແບນເນີ</h3>
       <div class="field">
-        <label>URL ຮູບແບນເນີ</label>
-        <div style="display:flex;gap:8px">
-          <input type="url" id="b_url" placeholder="https://...jpg"/>
-          <button class="btn-save" style="white-space:nowrap;padding:8px 14px" onclick="addBanner()">+ ເພີ່ມ</button>
-        </div>
+        <label>ຮູບແບນເນີ — ກົດເພື່ອອັບໂຫລດ (ບັນທຶກອັດຕະໂນມັດ)</label>
+        <div class="img-upload-grid" id="bnAddTile" style="grid-template-columns:88px"></div>
       </div>
       <div id="bannerList" style="display:flex;flex-direction:column;gap:10px;margin-top:6px"></div>
     </div>
@@ -742,12 +742,12 @@ function switchTab(el, pageId){
   el.classList.add('active');
   document.getElementById(pageId).classList.add('active');
   if(pageId==='tabList') renderList();
-  if(pageId==='tabBanner') loadBannerList();
+  if(pageId==='tabBanner') { loadBannerList(); renderBnAddTile(); }
   if(pageId==='tabAnnounce') loadAnnounce();
   if(pageId==='tabWebManage') loadWebConfig();
   if(pageId==='tabContact') loadContact();
-  if(pageId==='tabCategories') loadCategories();
-  if(pageId==='tabAds') { loadAdsList(); loadAllProductsForAds(); }}
+  if(pageId==='tabCategories') { loadCategories(); renderCatImgTile(); }
+  if(pageId==='tabAds') { loadAdsList(); loadAllProductsForAds(); renderAdImgTile(); }}
 
 async function openAddTab(){
   editId = null;
@@ -1146,28 +1146,54 @@ async function loadBannerList(){
     }
     el.innerHTML = allImgs.map(b=>`
       <div style="display:flex;align-items:center;gap:10px;background:#0B1628;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:8px 12px">
-        <img src="${b.img_url}" style="width:72px;height:40px;object-fit:cover;border-radius:6px;flex-shrink:0"/>
+        <img src="${b.img_url}" style="width:72px;height:40px;object-fit:contain;border-radius:6px;flex-shrink:0;background:#0B1628"/>
         <span style="flex:1;font-size:.75rem;color:rgba(255,255,255,0.5);word-break:break-all">${b.img_url}</span>
-        <button onclick="deleteBanner(${b.id})" style="background:rgba(248,81,73,0.15);color:#F85149;border:none;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:.75rem;font-weight:700">ລົບ</button>
+        <button onclick="deleteBanner(${b.id}, '${(b.img_url||'').replace(/'/g,"\\'")}')" style="background:rgba(248,81,73,0.15);color:#F85149;border:none;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:.75rem;font-weight:700">ລົບ</button>
       </div>`).join('');
   }catch(e){ showToast('Error: '+e.message,'err'); }
 }
-async function addBanner(){
-  const url = document.getElementById('b_url').value.trim();
-  if(!url){ showToast('ໃສ່ URL ດ້ວຍ','err'); return; }
+
+let bnUploadStatus = 'idle';
+
+function renderBnAddTile(){
+  const wrap = document.getElementById('bnAddTile');
+  if(!wrap) return;
+  wrap.innerHTML = bnUploadStatus === 'uploading'
+    ? `<div class="img-tile"><div class="img-tile-spin"><div class="spinner" style="margin:0;width:20px;height:20px;border-width:2.5px"></div></div></div>`
+    : `<label class="img-tile img-tile-add">
+        <input type="file" accept="image/*" onchange="handleBannerSelect(this)" style="display:none"/>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>ເພີ່ມຮູບ</span>
+      </label>`;
+}
+
+async function handleBannerSelect(input){
+  const file = input.files[0];
+  input.value = '';
+  if(!file || !file.type.startsWith('image/')) return;
+  bnUploadStatus = 'uploading';
+  renderBnAddTile();
   try{
-    showLoading('ກຳລັງເພີ່ມແບນເນີ...');
+    const blob = await compressImage(file);
+    const path = `banners/${Date.now()}_${Math.random().toString(36).slice(2,8)}.jpg`;
+    await sbStorageUpload(path, blob);
+    const url = STORAGE_PUBLIC_BASE + path;
     await sbFetch('/rest/v1/banners', { method:'POST', headers:{'Prefer':'return=minimal'}, body: JSON.stringify({img_url: url, sort_order: Date.now()}) });
-    document.getElementById('b_url').value = '';
-    hideLoading();
     showToast('ເພີ່ມແບນເນີສຳເລັດ','ok');
     loadBannerList();
-  }catch(e){ hideLoading(); showToast('Error: '+e.message,'err'); }
+  }catch(e){
+    showToast('ອັບໂຫລດ/ບັນທຶກບໍ່ສຳເລັດ: ' + e.message, 'err');
+  }
+  bnUploadStatus = 'idle';
+  renderBnAddTile();
 }
-async function deleteBanner(id){
+
+async function deleteBanner(id, img){
   try{
     showLoading('ກຳລັງລົບແບນເນີ...');
     await sbFetch(`/rest/v1/banners?id=eq.${id}`, { method:'DELETE' });
+    const path = extractStoragePath(img);
+    if(path) sbStorageDelete([path]).catch(e=>console.warn('storage cleanup fail', e));
     hideLoading();
     showToast('ລົບແລ້ວ','ok');
     loadBannerList();
@@ -1473,6 +1499,11 @@ async function populateCategorySelect(selectId, selectedVal){
 // ── CATEGORIES ──
 // ══════════════════════════════
 let editCatId = null;
+let catImgUrl = '';
+let catImgPath = null;
+let catImgStatus = 'idle'; // idle | uploading | done
+let catImgIsNew = false;
+let catImgPendingDeletePath = null;
 
 async function loadCategories(){
   const el = document.getElementById('categoryList');
@@ -1485,34 +1516,97 @@ async function loadCategories(){
     }
     el.innerHTML = data.map(c=>`
       <div style="display:flex;align-items:center;gap:10px;background:#0B1628;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:10px 12px">
-        ${c.img_url ? `<img src="${c.img_url}" style="width:52px;height:36px;object-fit:cover;border-radius:6px;flex-shrink:0" onerror="this.style.display='none'"/>` : `<div style="width:52px;height:36px;background:rgba(255,107,26,0.1);border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:rgba(255,107,26,0.5)">NO IMG</div>`}
+        ${c.img_url ? `<img src="${c.img_url}" style="width:52px;height:36px;object-fit:contain;border-radius:6px;flex-shrink:0;background:#0B1628" onerror="this.style.display='none'"/>` : `<div style="width:52px;height:36px;background:rgba(255,107,26,0.1);border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:rgba(255,107,26,0.5)">NO IMG</div>`}
         <span style="flex:1;font-size:.85rem;font-weight:700">${c.name}</span>
         <button onclick="editCategory(${c.id},'${c.name.replace(/'/g,"\\'")}','${(c.img_url||'').replace(/'/g,"\\'")}' )"
           style="background:rgba(88,166,255,0.12);color:#58A6FF;border:1px solid rgba(88,166,255,0.2);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:.72rem;font-weight:700">ແກ້ໄຂ</button>
-        <button onclick="deleteCategory(${c.id})"
+        <button onclick="deleteCategory(${c.id},'${(c.img_url||'').replace(/'/g,"\\'")}')"
           style="background:rgba(248,81,73,0.1);color:#F85149;border:1px solid rgba(248,81,73,0.15);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:.72rem;font-weight:700">ລົບ</button>
       </div>`).join('');
   } catch(e){ el.innerHTML = `<div style="color:#F85149;font-size:.8rem">${e.message}</div>`; }
 }
 
+function renderCatImgTile(){
+  const wrap = document.getElementById('catImgTile');
+  if(!wrap) return;
+  if(catImgStatus === 'uploading'){
+    wrap.innerHTML = `<div class="img-tile" style="width:88px"><div class="img-tile-spin"><div class="spinner" style="margin:0;width:20px;height:20px;border-width:2.5px"></div></div></div>`;
+  } else if(catImgUrl){
+    wrap.innerHTML = `<div class="img-tile-preview"><img src="${catImgUrl}" alt=""/><button class="img-tile-rm" onclick="removeCatImg()">×</button></div>`;
+  } else {
+    wrap.innerHTML = `<label class="img-tile img-tile-add" style="width:88px">
+      <input type="file" accept="image/*" onchange="handleCatImgSelect(this)" style="display:none"/>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span>ເພີ່ມຮູບ</span>
+    </label>`;
+  }
+}
+
+async function handleCatImgSelect(input){
+  const file = input.files[0];
+  input.value = '';
+  if(!file || !file.type.startsWith('image/')) return;
+  if(catImgUrl && !catImgIsNew && catImgPath) catImgPendingDeletePath = catImgPath;
+  catImgStatus = 'uploading';
+  renderCatImgTile();
+  try{
+    const blob = await compressImage(file);
+    const path = `categories/${Date.now()}_${Math.random().toString(36).slice(2,8)}.jpg`;
+    await sbStorageUpload(path, blob);
+    catImgUrl  = STORAGE_PUBLIC_BASE + path;
+    catImgPath = path;
+    catImgIsNew = true;
+    catImgStatus = 'done';
+  }catch(e){
+    catImgStatus = catImgUrl ? 'done' : 'idle';
+    showToast('ອັບໂຫລດຮູບບໍ່ສຳເລັດ: ' + e.message, 'err');
+  }
+  renderCatImgTile();
+}
+
+function removeCatImg(){
+  if(catImgStatus === 'uploading') return;
+  if(catImgPath){
+    if(catImgIsNew) sbStorageDelete([catImgPath]).catch(e=>console.warn('storage delete fail', e));
+    else catImgPendingDeletePath = catImgPath;
+  }
+  catImgUrl = '';
+  catImgPath = null;
+  catImgStatus = 'idle';
+  catImgIsNew = false;
+  renderCatImgTile();
+}
+
 function editCategory(id, name, img){
   editCatId = id;
   document.getElementById('cat_name').value = name;
-  document.getElementById('cat_img').value  = img;
+  catImgUrl  = img || '';
+  catImgPath = extractStoragePath(img);
+  catImgStatus = img ? 'done' : 'idle';
+  catImgIsNew = false;
+  catImgPendingDeletePath = null;
+  renderCatImgTile();
   document.getElementById('catFormLabel').textContent = '✏️ ແກ້ໄຂໝວດໝູ່';
 }
 
 function cancelCatEdit(){
   editCatId = null;
   document.getElementById('cat_name').value = '';
-  document.getElementById('cat_img').value  = '';
+  catImgUrl = '';
+  catImgPath = null;
+  catImgStatus = 'idle';
+  catImgIsNew = false;
+  catImgPendingDeletePath = null;
+  renderCatImgTile();
   document.getElementById('catFormLabel').textContent = '➕ ເພີ່ມໝວດໝູ່ໃໝ່';
 }
 
 async function saveCategory(){
   const name = document.getElementById('cat_name').value.trim();
-  const img  = document.getElementById('cat_img').value.trim();
   if(!name){ showToast('ໃສ່ຊື່ໝວດໝູ່ດ້ວຍ','err'); return; }
+  if(catImgStatus === 'uploading'){ showToast('ກຳລັງອັບໂຫລດຮູບ ກະລຸນາລໍຖ້າ','err'); return; }
+  const img = catImgUrl || '';
+  const pendingPath = catImgPendingDeletePath;
   try {
     showLoading('ກຳລັງບັນທຶກໝວດໝູ່...');
     if(editCatId){
@@ -1528,17 +1622,20 @@ async function saveCategory(){
       });
       showToast('ເພີ່ມໝວດໝູ່ສຳເລັດ ✓','ok');
     }
+    if(pendingPath) sbStorageDelete([pendingPath]).catch(e=>console.warn('storage cleanup fail', e));
     cancelCatEdit();
     hideLoading();
     loadCategories();
   } catch(e){ hideLoading(); showToast('Error: '+e.message,'err'); }
 }
 
-async function deleteCategory(id){
+async function deleteCategory(id, img){
   if(!confirm('ລົບໝວດໝູ່ນີ້?')) return;
   try {
     showLoading('ກຳລັງລົບ...');
     await sbFetch(`/rest/v1/categories?id=eq.${id}`,{ method:'DELETE' });
+    const path = extractStoragePath(img);
+    if(path) sbStorageDelete([path]).catch(e=>console.warn('storage cleanup fail', e));
     hideLoading();
     showToast('ລົບໝວດໝູ່ແລ້ວ','ok');
     loadCategories();
@@ -1551,6 +1648,54 @@ async function deleteCategory(id){
 let currentAdType = 'internal';
 let selectedAdProduct = null;
 let allProductsCache = [];
+let adImgUrl = '';
+let adImgPath = null;
+let adImgStatus = 'idle'; // idle | uploading | done
+
+function renderAdImgTile(){
+  const wrap = document.getElementById('adImgTile');
+  if(!wrap) return;
+  if(adImgStatus === 'uploading'){
+    wrap.innerHTML = `<div class="img-tile"><div class="img-tile-spin"><div class="spinner" style="margin:0;width:20px;height:20px;border-width:2.5px"></div></div></div>`;
+  } else if(adImgUrl){
+    wrap.innerHTML = `<div class="img-tile"><img src="${adImgUrl}" alt=""/><button class="img-tile-rm" onclick="removeAdImg()">×</button></div>`;
+  } else {
+    wrap.innerHTML = `<label class="img-tile img-tile-add">
+      <input type="file" accept="image/*" onchange="handleAdImgSelect(this)" style="display:none"/>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span>ເພີ່ມຮູບ</span>
+    </label>`;
+  }
+}
+
+async function handleAdImgSelect(input){
+  const file = input.files[0];
+  input.value = '';
+  if(!file || !file.type.startsWith('image/')) return;
+  adImgStatus = 'uploading';
+  renderAdImgTile();
+  try{
+    const blob = await compressImage(file);
+    const path = `ads/${Date.now()}_${Math.random().toString(36).slice(2,8)}.jpg`;
+    await sbStorageUpload(path, blob);
+    adImgUrl  = STORAGE_PUBLIC_BASE + path;
+    adImgPath = path;
+    adImgStatus = 'done';
+  }catch(e){
+    adImgStatus = 'idle';
+    showToast('ອັບໂຫລດຮູບບໍ່ສຳເລັດ: ' + e.message, 'err');
+  }
+  renderAdImgTile();
+}
+
+function removeAdImg(){
+  if(adImgStatus === 'uploading') return;
+  if(adImgPath) sbStorageDelete([adImgPath]).catch(e=>console.warn('storage delete fail', e));
+  adImgUrl = '';
+  adImgPath = null;
+  adImgStatus = 'idle';
+  renderAdImgTile();
+}
 
 function setAdType(type){
   currentAdType = type;
@@ -1642,18 +1787,19 @@ async function saveAd(){
       sort_order: Date.now()
     };
   } else {
-    const img  = document.getElementById('ad_img_url').value.trim();
     const dest = document.getElementById('ad_dest_url').value.trim();
     const title= document.getElementById('ad_title').value.trim();
-    if(!img || !dest){ showToast('ໃສ່ URL ຮູບ ແລະ URL ປາຍທາງດ້ວຍ','err'); return; }
-    payload = { type:'external', product_id:null, title:title||'ໂຄສະນາ', img_url:img, dest_url:dest, sort_order:Date.now() };
+    if(adImgStatus === 'uploading'){ showToast('ກຳລັງອັບໂຫລດຮູບ ກະລຸນາລໍຖ້າ','err'); return; }
+    if(!adImgUrl || !dest){ showToast('ໃສ່ຮູບ ແລະ URL ປາຍທາງດ້ວຍ','err'); return; }
+    payload = { type:'external', product_id:null, title:title||'ໂຄສະນາ', img_url:adImgUrl, dest_url:dest, sort_order:Date.now() };
   }
   try {
     showLoading('ກຳລັງເພີ່ມໂຄສະນາ...');
     await sbFetch('/rest/v1/ads',{ method:'POST', headers:{'Prefer':'return=minimal'}, body:JSON.stringify(payload) });
     selectedAdProduct = null;
     document.getElementById('adSelectedProduct').style.display = 'none';
-    document.getElementById('ad_img_url').value  = '';
+    adImgUrl = ''; adImgPath = null; adImgStatus = 'idle';
+    renderAdImgTile();
     document.getElementById('ad_dest_url').value = '';
     document.getElementById('ad_title').value    = '';
     hideLoading();
@@ -1678,16 +1824,20 @@ async function loadAdsList(){
           <div style="font-size:.8rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${a.title||'—'}</div>
           <div style="font-size:.65rem;color:rgba(255,255,255,0.3);margin-top:2px">${a.type==='internal'?'🎮 ສິນຄ້າໃນເວັບ':'🌐 ລິ້ງພາຍນອກ'}</div>
         </div>
-        <button onclick="deleteAd(${a.id})"
+        <button onclick="deleteAd(${a.id}, '${a.type}', '${(a.img_url||'').replace(/'/g,"\\'")}')"
           style="background:rgba(248,81,73,0.1);color:#F85149;border:1px solid rgba(248,81,73,0.15);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:.72rem;font-weight:700;flex-shrink:0">ລົບ</button>
       </div>`).join('');
   } catch(e){ el.innerHTML = `<div style="color:#F85149;font-size:.8rem">${e.message}</div>`; }
 }
 
-async function deleteAd(id){
+async function deleteAd(id, type, img){
   try {
     showLoading('ກຳລັງລົບ...');
     await sbFetch(`/rest/v1/ads?id=eq.${id}`,{ method:'DELETE' });
+    if(type === 'external'){
+      const path = extractStoragePath(img);
+      if(path) sbStorageDelete([path]).catch(e=>console.warn('storage cleanup fail', e));
+    }
     hideLoading();
     showToast('ລົບໂຄສະນາແລ້ວ','ok');
     loadAdsList();
